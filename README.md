@@ -14,18 +14,22 @@ anything it reaches — including pawns, which are otherwise immune to other paw
 
 ## Status
 
-Phase 0 of 6. The toolchain is up and the board geometry is ported and tested; the rules
-engine itself is Phase 1.
+Phase 1 of 6 complete. The rules engine is written down, implemented and pinned by a perft
+suite generated from the 2023 build; the server and persistence are next.
 
 | Phase |                                |          |
 | ----- | ------------------------------ | -------- |
 | 0     | Scaffold, toolchain, CI        | **done** |
-| 1     | Engine core, pinned by perft   | next     |
-| 2     | Server, persistence, auth      |          |
+| 1     | Engine core, pinned by perft   | **done** |
+| 2     | Server, persistence, auth      | next     |
 | 3     | Client rebuild and design pass |          |
 | 4     | Tutorial                       |          |
 | 5     | Bot                            |          |
 | 6     | Ship                           |          |
+
+The engine reproduces 108 golden perft cases — 16.5M nodes — from the 2023 implementation
+exactly, between 62x and 618x faster, and adds move notation, threefold repetition and
+working resignation, none of which existed before.
 
 ## Getting started
 

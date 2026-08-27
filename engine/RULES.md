@@ -190,3 +190,23 @@ Glicko-2, updated when a match ends in `checkmate`, `timeout`, `resignation`, `d
 many times. `stakes: 0` means unrated. This is a deviation from Glicko as specified —
 carried forward from the 2023 build deliberately, and flagged here so it is a decision
 rather than an accident.
+
+## 11. Notation
+
+Games are written down using the scheme in `notation.ts`: files are letters taken from
+`q`, ranks count up each file from its bottom cell, and the centre of a radius-5 board is
+`f6` — the convention hexagonal chess uses.
+
+    f6-g6    a step
+    f6xg6    a capture
+    f6xi3    a capture ending a glide; the distance is what says a bow fired (§4)
+    f6*g6    a spawn: the king on f6 places a pawn on g6
+    pass
+    resign
+
+with `+` for check and `#` for checkmate. Spawns name their king because two kings
+adjacent to the same empty cell generate two distinct moves; they reach identical
+positions, but the log records which king acted.
+
+Neither previous build could express a game as text at all — moves existed only as pairs
+of indices into one particular board ordering.
