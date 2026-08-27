@@ -152,6 +152,46 @@
     font-weight: 700;
   }
 
+  .chip-done {
+    background: var(--good-soft);
+    border-color: transparent;
+    color: var(--good);
+  }
+  .chip-done b { color: var(--good); }
+
+  .phase-done .phase-mark polygon {
+    fill: var(--good-soft);
+    stroke: var(--good);
+  }
+  .phase-done .phase-mark text { fill: var(--good); }
+
+  .done-flag {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--good);
+    background: var(--good-soft);
+    border-radius: 2px;
+    padding: 0.16rem 0.42rem;
+    margin-left: 0.55rem;
+    vertical-align: 0.18em;
+  }
+
+  .tag-done { background: var(--good-soft); color: var(--good); }
+  .tag-open { background: var(--surface-2); color: var(--muted); }
+
+  .results {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    border-collapse: collapse;
+    margin: 0.4rem 0 0;
+  }
+  .results td { border: none; padding: 0.1rem 1.1rem 0.1rem 0; font-family: var(--mono); }
+  .results td:last-child { color: var(--good); font-weight: 700; }
+
   /* ---------- layout ---------- */
 
   .cols {
@@ -474,6 +514,7 @@
       <span class="chip">Identity <b>Guest-first</b></span>
       <span class="chip">Bot <b>Heuristic &rarr; search</b></span>
       <span class="chip">Order <b>Engine before UI</b></span>
+      <span class="chip chip-done">Shipped <b>Phases 0 &amp; 1</b></span>
     </div>
   </header>
 
@@ -648,14 +689,14 @@
         </p>
 
         <!-- PHASE 1 -->
-        <div class="phase">
+        <div class="phase phase-done">
           <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
             <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">1</text>
           </svg>
           <div class="phase-body">
-            <h3>Engine core, pinned by perft</h3>
-            <p class="phase-meta">Biggest phase<span class="sep">|</span>Blocks everything<span class="sep">|</span>No UI work</p>
+            <h3>Engine core, pinned by perft<span class="done-flag">done</span></h3>
+            <p class="phase-meta">108 golden cases<span class="sep">|</span>16.5M nodes<span class="sep">|</span>58 tests</p>
             <p>
               Port the rules verbatim first, <em>then</em> optimize against a reference. The
               order matters: the 2023 implementation is the only surviving specification of
@@ -674,11 +715,40 @@
               legal moves are a subset of pseudo moves, and checkmate holds if and only if the
               legal move list is empty.
             </p>
+            <h4>What shipped</h4>
+            <p>
+              108 golden cases covering 16.5M nodes, reproduced exactly by the new engine
+              and 58 tests green. The multi-king formations gain most, which is the
+              shortcut below showing up as a measurement rather than an argument:
+            </p>
+            <div class="scroll" style="border: none; background: none">
+              <table class="results">
+                <tbody>
+                  <tr><td>monarchy r4 d5</td><td>543,881 nodes</td><td>5687ms &rarr; 91ms</td><td>62&times;</td></tr>
+                  <tr><td>diarchy r4 d4</td><td>218,085 nodes</td><td>3897ms &rarr; 14ms</td><td>278&times;</td></tr>
+                  <tr><td>triarchy r4 d4</td><td>508,227 nodes</td><td>11616ms &rarr; 19ms</td><td>618&times;</td></tr>
+                  <tr><td>colonies r6 d4</td><td>164,836 nodes</td><td>3093ms &rarr; 10ms</td><td>325&times;</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Opening perft alone turned out not to be enough. A bow needs three friendly
+              pieces in an elbow, the formations start with kings only, and the earliest
+              possible bow is ply 5 &mdash; deeper than the oracle can be run cheaply. So
+              the suite also carries hand-built positions, one per rule, including a
+              four-case truth table for the bow's three conditions.
+            </p>
+            <p>
+              The goldens earned their keep on the first run. Every first move came back
+              short by exactly one, and the divide breakdown named it: a pawn taking an
+              adjacent pawn, legal only because a bow was live &mdash; the &sect;4.1
+              interaction that had been written down and then optimised away.
+            </p>
             <ul class="deliv">
               <li>Dependency-free <code>engine/</code> package</li>
-              <li>Perft golden files committed as the regression net</li>
-              <li>A written rules spec, including every edge case the old code left implicit</li>
-              <li>Move notation &mdash; nothing in either repo can express a game as text</li>
+              <li>Perft goldens, committed before the new engine existed</li>
+              <li><code>RULES.md</code>, the first written specification of the game</li>
+              <li>Move notation, threefold repetition, and resignation that works</li>
             </ul>
           </div>
         </div>
@@ -690,7 +760,7 @@
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">2</text>
           </svg>
           <div class="phase-body">
-            <h3>Server, persistence, and the security fixes</h3>
+            <h3>Server, persistence, and the security fixes<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
             <p class="phase-meta">Restart-safe state<span class="sep">|</span>Closes every auth hole</p>
             <p>
               The 2023 server is a good skeleton with three fatal gaps: nothing is stored,
@@ -841,8 +911,8 @@
           </div>
         </div>
 
-        <div class="callout">
-          <h4>Phase 0, before any of it</h4>
+        <div class="callout" style="border-left-color: var(--good)">
+          <h4 style="color: var(--good)">Phase 0, before any of it &mdash; done</h4>
           <p>
             Scaffold the repo, wire up <code>deno.json</code> tasks, Vite, formatter and linter,
             and CI that runs the test suite. Then commit both old repos as
@@ -982,101 +1052,120 @@ server              <i>verify · look up device · bind session to connection</i
         <div class="scroll">
           <table>
             <thead>
-              <tr><th>Phase</th><th>Issue</th><th>Detail</th></tr>
+              <tr><th>Phase</th><th>Status</th><th>Issue</th><th>Detail</th></tr>
             </thead>
             <tbody>
               <tr>
                 <td><span class="tag tag-phase">1</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Resign is dead code</td>
                 <td><code>ResignMove</code> is in the <code>Move</code> union, but <code>reduceMove</code> has no case for it and the generator never emits it, so the server rejects every resignation. <code>Board.tsx</code> renders a <code>resignation</code> status that <code>MatchCodec</code> doesn't define &mdash; reaching it would call <code>undefined()</code>.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">1</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Quadratic legality check</td>
                 <td>Full opponent reply enumeration with a board copy per node, per candidate move. See the shortcut above.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">1</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Board cache never hits</td>
                 <td><code>getBoard</code> keys a <code>WeakMap</code> on variant object identity, but every deserialized variant is a fresh object &mdash; so <code>makeBoard</code> re-runs constantly, and it does <code>arr.indexOf()</code> inside a loop.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">1</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Formation rebuilt per cell</td>
                 <td><code>makeCells</code> calls <code>formations[...](variant)</code> inside <code>.map</code>, constructing the whole formation object once for every cell on the board.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">1</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Thin draw rules</td>
                 <td>Draw only by two consecutive passes. No repetition rule, no move limit, no draw offers.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Identity is replayable</td>
                 <td>Self-signed public key with no server nonce. Capture the identify packet, become that user.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Dispatchers trust the payload</td>
                 <td><code>extendChallenge</code> and <code>retractChallenge</code> never check ownership against the connection; <code>acceptChallenge</code> records a client-supplied <code>acceptorId</code> while seating the connection's real user.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>All state is ephemeral</td>
                 <td>Module instances live in a <code>Map</code> that never evicts (an unbounded leak) and never persists &mdash; while <code>index.ts</code> deliberately restarts the process every 4.7 days, wiping ratings and live games.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Player chat never worked</td>
                 <td>The <code>chat</code> dispatcher accepts messages only from the tutorial bot, though chat is stored in match state and rendered in the UI.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>HTTPS silently serves plaintext</td>
                 <td><code>server/index.ts</code> reads <code>HTTPS_PORT</code>, <code>TLS_KEY_FILE</code> and <code>TLS_CERT_FILE</code>, then passes none of them &mdash; <code>port</code>, <code>key</code> and <code>cert</code> are all commented out of the <code>Deno.serve</code> calls. <code>USE_HTTPS=1</code> serves HTTP on the default port.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>No rate limiting</td>
                 <td>Any connection can flood moves, challenges, or chat.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Reconnect never resubscribes</td>
                 <td>The socket reconnects but no <code>sub</code> is re-sent, so the board silently freezes.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Unplayable on touch devices</td>
                 <td>Mouse events only, despite a commit named "Responsive".</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Bow shots are invisible</td>
                 <td>A glide capture across the board renders exactly like a one-cell step.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>React correctness</td>
                 <td><code>useState</code> inside <code>.map()</code> in <code>CreateGameForm</code>; <code>navigate()</code> called during render in <code>ChallengeItem</code>; missing <code>key</code> in <code>Lobby</code>; <code>MatchItem</code> opens a subscription per listed match.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Move generation per render</td>
                 <td><code>Board.tsx</code> calls <code>enumerateLegalMoves</code> three times every render, plus a full history replay via <code>getPriorState</code>.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>History browsing lies</td>
                 <td><code>getPriorState</code> hardcodes <code>status: 'playing'</code>, so reviewing a finished game shows it as in progress.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">4</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Tutorial is unreachable</td>
                 <td><code>common/tutorial.ts</code> is a one-line stub and the bot gate is <code>userId === 'abc123'</code> &mdash; but user ids are <code>hash(pubkey)</code>, so nothing can ever satisfy it.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-keep">note</span></td>
+                <td><span class="tag tag-open">open</span></td>
                 <td>Stakes multiply Glicko results</td>
                 <td>A match with <code>stakes: 4</code> feeds the same result into Glicko four times to amplify the rating swing. Works, but it isn't what Glicko means. Left as-is unless you want it revisited.</td>
               </tr>
