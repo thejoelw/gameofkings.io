@@ -1,0 +1,1119 @@
+<title>Game of Kings Rewrite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+  :root {
+    --ground: #f5f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --ink: #151a23;
+    --ink-2: #3c4655;
+    --muted: #6b7789;
+    --rule: #dbe1ea;
+    --rule-strong: #c3ccd9;
+    --accent: #3a63a8;
+    --accent-ink: #2d4d84;
+    --accent-soft: #e6edf8;
+    --alert: #c22f50;
+    --alert-soft: #fbe9ed;
+    --good: #2f7d5b;
+    --good-soft: #e4f2eb;
+
+    --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
+    --measure: 68ch;
+    --pad: clamp(1.15rem, 4vw, 2.5rem);
+  }
+
+  :root:not([data-theme="light"]) {
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #10131a;
+      --surface: #171b24;
+      --surface-2: #1f2531;
+      --ink: #e8ecf3;
+      --ink-2: #bcc5d3;
+      --muted: #8b96a8;
+      --rule: #272e3b;
+      --rule-strong: #364052;
+      --accent: #7ba4e6;
+      --accent-ink: #9dbcef;
+      --accent-soft: #1b2537;
+      --alert: #ee7290;
+      --alert-soft: #2e1a22;
+      --good: #6cc39b;
+      --good-soft: #16281f;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #10131a;
+    --surface: #171b24;
+    --surface-2: #1f2531;
+    --ink: #e8ecf3;
+    --ink-2: #bcc5d3;
+    --muted: #8b96a8;
+    --rule: #272e3b;
+    --rule-strong: #364052;
+    --accent: #7ba4e6;
+    --accent-ink: #9dbcef;
+    --accent-soft: #1b2537;
+    --alert: #ee7290;
+    --alert-soft: #2e1a22;
+    --good: #6cc39b;
+    --good-soft: #16281f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.62;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 var(--pad) 6rem;
+  }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+    padding: clamp(2.5rem, 7vw, 4.5rem) 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    margin: 0;
+    max-width: 20ch;
+  }
+
+  .standfirst {
+    font-size: clamp(1.05rem, 2.2vw, 1.24rem);
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  .decisions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    letter-spacing: 0.01em;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.42rem 0.68rem;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .chip b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ---------- layout ---------- */
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding-top: 2.75rem;
+  }
+
+  @media (min-width: 1000px) {
+    .cols {
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+    .toc {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+    }
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+  }
+  .toc a {
+    font-family: var(--display);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    display: block;
+    padding: 0.34rem 0 0.34rem 0.7rem;
+    border-left: 2px solid var(--rule);
+    line-height: 1.3;
+  }
+  .toc a:hover, .toc a:focus-visible {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .toc .toc-head {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.7rem;
+    padding-left: 0.7rem;
+  }
+
+  main { min-width: 0; }
+
+  section {
+    padding-top: 2.6rem;
+    scroll-margin-top: 1.5rem;
+  }
+  section + section { border-top: 1px solid var(--rule); margin-top: 2.6rem; }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.42rem, 3.2vw, 1.85rem);
+    letter-spacing: -0.018em;
+    line-height: 1.12;
+    text-wrap: balance;
+    margin: 0 0 0.9rem;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.03rem;
+    letter-spacing: -0.005em;
+    margin: 2rem 0 0.55rem;
+    color: var(--ink);
+  }
+
+  h4 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.71rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.7rem 0 0.6rem;
+  }
+
+  p, ul, ol { max-width: var(--measure); }
+  p { margin: 0 0 1rem; }
+
+  ul, ol { padding-left: 1.15rem; margin: 0 0 1rem; }
+  li { margin-bottom: 0.42rem; }
+  li::marker { color: var(--muted); }
+
+  a { color: var(--accent-ink); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.855em;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.08em 0.34em;
+    word-break: break-word;
+  }
+
+  strong { font-weight: 600; }
+  em.note { color: var(--muted); font-style: italic; }
+
+  /* ---------- phase blocks ---------- */
+
+  .phase {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    padding-top: 2.4rem;
+  }
+  .phase:first-of-type { padding-top: 1rem; }
+
+  @media (min-width: 720px) {
+    .phase {
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 0 1.5rem;
+    }
+    .phase-mark { grid-row: span 2; }
+  }
+
+  .phase-mark {
+    width: 52px;
+    height: 58px;
+    flex: none;
+  }
+  .phase-mark polygon {
+    fill: var(--surface);
+    stroke: var(--rule-strong);
+    stroke-width: 2.5;
+  }
+  .phase-mark text {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 30px;
+    fill: var(--accent);
+  }
+
+  .phase-body > :first-child { margin-top: 0; }
+
+  .phase h3 {
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.15rem;
+  }
+  .phase-meta {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    margin: 0 0 0.85rem;
+  }
+  .phase-meta .sep { color: var(--rule-strong); padding: 0 0.45rem; }
+
+  /* ---------- tables ---------- */
+
+  .scroll {
+    overflow-x: auto;
+    margin: 1.1rem 0 1.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--surface);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: var(--display);
+    font-size: 0.87rem;
+    line-height: 1.45;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.62rem 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td code { font-size: 0.8rem; background: transparent; border: none; padding: 0; color: var(--ink-2); }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.42rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .tag-bug   { background: var(--alert-soft); color: var(--alert); }
+  .tag-keep  { background: var(--good-soft);  color: var(--good); }
+  .tag-phase { background: var(--accent-soft); color: var(--accent-ink); }
+
+  /* ---------- code blocks ---------- */
+
+  pre {
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    line-height: 1.6;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    margin: 1.1rem 0 1.4rem;
+    color: var(--ink-2);
+    tab-size: 2;
+  }
+  pre b { color: var(--ink); font-weight: 700; }
+  pre i { color: var(--muted); font-style: normal; }
+
+  /* ---------- callout ---------- */
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 1rem 1.15rem;
+    margin: 1.3rem 0;
+    max-width: var(--measure);
+  }
+  .callout > :last-child { margin-bottom: 0; }
+  .callout h4 { margin-top: 0; color: var(--accent); }
+
+  .callout.warn { border-left-color: var(--alert); }
+  .callout.warn h4 { color: var(--alert); }
+
+  /* ---------- deliverables list ---------- */
+
+  .deliv {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: var(--measure);
+  }
+  .deliv li {
+    font-family: var(--display);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    padding-left: 1.5rem;
+    position: relative;
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .deliv li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: 1px;
+  }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">gameofkings.io &middot; resurrection</p>
+    <h1>Game of Kings Rewrite</h1>
+    <p class="standfirst">
+      Two abandoned codebases, one good game. The 2020 Node version had real persistence
+      and a working tutorial; the 2023 Deno version had a cleaner protocol but kept every
+      byte of state in memory. This plan takes the best half of each, hardens the rules
+      engine first, and rebuilds outward from there.
+    </p>
+    <div class="decisions">
+      <span class="chip">Runtime <b>Deno + Vite</b></span>
+      <span class="chip">Host <b>VPS + SQLite</b></span>
+      <span class="chip">Identity <b>Guest-first</b></span>
+      <span class="chip">Bot <b>Heuristic &rarr; search</b></span>
+      <span class="chip">Order <b>Engine before UI</b></span>
+    </div>
+  </header>
+
+  <div class="cols">
+
+    <nav class="toc" aria-label="Contents">
+      <p class="toc-head">Contents</p>
+      <ol>
+        <li><a href="#survives">What survives</a></li>
+        <li><a href="#stack">Stack &amp; layout</a></li>
+        <li><a href="#phases">The six phases</a></li>
+        <li><a href="#legality">The legality shortcut</a></li>
+        <li><a href="#schema">Data model</a></li>
+        <li><a href="#protocol">Protocol fixes</a></li>
+        <li><a href="#ledger">Bug ledger</a></li>
+        <li><a href="#deferred">Still open</a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <!-- ================= WHAT SURVIVES ================= -->
+      <section id="survives">
+        <h2>What survives</h2>
+        <p>
+          The rewrite is mostly a port, not an invention. About 3,900 lines exist across
+          the two repos and the majority of the thinking in them is sound. Four things
+          carry forward essentially intact:
+        </p>
+
+        <h3>The game design</h3>
+        <p>
+          Kings and pawns on a hex board, both moving one cell in any direction, with the
+          single asymmetry that <strong>pawns cannot capture pawns</strong>. Kings gain a
+          spawn when they capture. Twelve spawns per side, placed adjacent to your own king.
+          It is legible in thirty seconds and it has depth.
+        </p>
+
+        <div class="callout">
+          <h4>The bow is the whole game</h4>
+          <p>
+            Three of your pieces at 120&deg; launch the middle one as a glider that slides
+            until it hits something, and it can capture anything &mdash; including pawns
+            that are otherwise immune. The cell behind the elbow must be empty. Nothing else
+            in the design is unusual; this is. Everything in the rewrite &mdash; the tutorial
+            beats, the bot's evaluation function, the board's move affordances &mdash; should
+            be organized around teaching and rewarding it.
+          </p>
+        </div>
+
+        <h3>The event-sourced sync pattern</h3>
+        <p>
+          The "module" abstraction in <code>common/modules.ts</code> is better than it looks.
+          Server state is a reducer; the server broadcasts <em>actions</em>, not snapshots;
+          clients run the identical reducer. That is event sourcing, and it maps directly onto
+          an append-only <code>moves</code> table in SQLite. The 2023 version threw away the
+          database but kept the shape that makes a database easy. Keep the shape, restore the
+          database.
+        </p>
+
+        <h3>Glicko-2 ratings and the formations</h3>
+        <p>
+          Ratings work and the multi-king variants (diarchy, triarchy, colonies) are a genuinely
+          interesting axis of variation that costs almost nothing to maintain. The "stakes"
+          multiplier &mdash; feeding the same result into Glicko <em>N</em> times to amplify the
+          swing &mdash; is a hack, but a defensible one; flagged below rather than removed.
+        </p>
+
+        <h3>The tutorial script</h3>
+        <p>
+          <code>tutorial-client/src/tutorial.ts</code> in the 2020 repo is genuinely good writing
+          and it sequences the concepts correctly: move, spawn, capture, the bow, which shapes
+          are and aren't bows (including the diamond counter-example), the king's recruit bonus,
+          then king capture. The <em>delivery mechanism</em> is what has to go, not the content.
+        </p>
+      </section>
+
+      <!-- ================= STACK ================= -->
+      <section id="stack">
+        <h2>Stack &amp; repo layout</h2>
+
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Concern</th><th>Choice</th><th>Replacing</th><th>Why</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Server runtime</td>
+                <td><code>Deno 2.9</code></td>
+                <td>Deno 1.x / Node 12</td>
+                <td>Native TS, no build step, one binary to deploy</td>
+              </tr>
+              <tr>
+                <td>Database</td>
+                <td><code>node:sqlite</code>, WAL</td>
+                <td>in-memory Maps / <code>pg</code></td>
+                <td>Built into Deno 2 &mdash; verified, needs no <code>--allow-ffi</code>. One writer, tiny data, zero ops.</td>
+              </tr>
+              <tr>
+                <td>Client build</td>
+                <td><code>Vite 7</code></td>
+                <td>esbuild script / CRA</td>
+                <td>HMR, real dev server, proxying to the WS backend</td>
+              </tr>
+              <tr>
+                <td>UI</td>
+                <td><code>React 19</code> + Tailwind 4</td>
+                <td>React 18 + Semantic UI</td>
+                <td>Semantic UI's CSS is unmaintained since 2018 and the React port never left beta</td>
+              </tr>
+              <tr>
+                <td>Validation</td>
+                <td><code>zod</code></td>
+                <td><code>io-ts</code> + <code>fp-ts</code></td>
+                <td>Same guarantees, a fraction of the ceremony and the bundle</td>
+              </tr>
+              <tr>
+                <td>Deps</td>
+                <td>JSR / npm specifiers</td>
+                <td><code>esm.sh?pin=v130</code></td>
+                <td>The pinned esm.sh URLs are three years stale and a supply-chain surface</td>
+              </tr>
+              <tr>
+                <td>TLS &amp; edge</td>
+                <td>Caddy</td>
+                <td>hand-rolled certs + dyndns</td>
+                <td>Automatic renewal; deletes <code>updateDns.ts</code> and the HTTPS branch entirely</td>
+              </tr>
+              <tr>
+                <td>Backups</td>
+                <td>Litestream &rarr; S3/R2</td>
+                <td>&mdash;</td>
+                <td>Continuous streaming replication of the SQLite file</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Repo layout</h4>
+<pre><b>gameofkings-io/</b>
+├── <b>engine/</b>          <i># zero deps, zero I/O, zero React</i>
+│   ├── board.ts      <i># topology, cached by variant *key* not identity</i>
+│   ├── movegen.ts    <i># pseudo + legal generation, make/unmake</i>
+│   ├── rules.ts      <i># the written-down spec: legality, checkmate, draws</i>
+│   ├── notation.ts   <i># new: a readable move notation</i>
+│   └── perft.test.ts <i># golden move-counts pinned from the 2023 engine</i>
+├── <b>bot/</b>
+│   ├── eval.ts       <i># material, mobility, king safety, bow potential</i>
+│   ├── search.ts     <i># iterative deepening αβ + TT + quiescence</i>
+│   └── worker.ts     <i># runs client-side in a Web Worker</i>
+├── <b>shared/</b>          <i># wire schemas + the reducer modules</i>
+├── <b>server/</b>          <i># Deno: WS hub, SQLite store, clocks, auth</i>
+│   └── migrations/
+├── <b>client/</b>          <i># Vite + React</i>
+│   └── tutorial/     <i># declarative script, runs against the local engine</i>
+└── <b>ops/</b>             <i># Caddyfile, systemd unit, litestream.yml</i></pre>
+
+        <p>
+          <code>engine/</code> importing nothing is the load-bearing constraint. It is what lets
+          the same code run in the server, in a Web Worker, in the tutorial, and in a test
+          harness &mdash; and it is what makes the perft suite meaningful.
+        </p>
+      </section>
+
+      <!-- ================= PHASES ================= -->
+      <section id="phases">
+        <h2>The six phases</h2>
+        <p>
+          Ordered so that each phase is verifiable before the next one leans on it. Nothing
+          ships publicly until Phase 6, but Phase 2 produces a privately playable game.
+        </p>
+
+        <!-- PHASE 1 -->
+        <div class="phase">
+          <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
+            <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
+            <text x="26" y="29" text-anchor="middle" dominant-baseline="central">1</text>
+          </svg>
+          <div class="phase-body">
+            <h3>Engine core, pinned by perft</h3>
+            <p class="phase-meta">Biggest phase<span class="sep">|</span>Blocks everything<span class="sep">|</span>No UI work</p>
+            <p>
+              Port the rules verbatim first, <em>then</em> optimize against a reference. The
+              order matters: the 2023 implementation is the only surviving specification of
+              what this game's rules actually are, so it becomes the oracle before it gets
+              replaced.
+            </p>
+            <ol>
+              <li>Copy <code>moves.ts</code>, <code>board.ts</code>, <code>cells.ts</code> across untouched. Get them compiling with no <code>io-ts</code> dependency.</li>
+              <li>Write <code>perft(variant, depth)</code> &mdash; count leaves of the legal move tree. Dump golden numbers for every formation at radius 2&ndash;4 to depth 4, radius 5&ndash;6 to depth 3.</li>
+              <li>Write down the rules as prose in <code>rules.ts</code>, especially the multi-king legality condition, which is currently only implicit in a nested loop.</li>
+              <li>Now rewrite for speed: <code>Int8Array</code> cells, incremental make/unmake instead of whole-board copies, neighbour and bow-ray tables precomputed once per radius, moves encoded as a single integer.</li>
+              <li>The new engine must reproduce every golden number exactly. If it does, the optimization was behaviour-preserving; if it doesn't, the diff points at the rule you broke.</li>
+            </ol>
+            <p>
+              Add property tests alongside: make/unmake round-trips to an identical position,
+              legal moves are a subset of pseudo moves, and checkmate holds if and only if the
+              legal move list is empty.
+            </p>
+            <ul class="deliv">
+              <li>Dependency-free <code>engine/</code> package</li>
+              <li>Perft golden files committed as the regression net</li>
+              <li>A written rules spec, including every edge case the old code left implicit</li>
+              <li>Move notation &mdash; nothing in either repo can express a game as text</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PHASE 2 -->
+        <div class="phase">
+          <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
+            <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
+            <text x="26" y="29" text-anchor="middle" dominant-baseline="central">2</text>
+          </svg>
+          <div class="phase-body">
+            <h3>Server, persistence, and the security fixes</h3>
+            <p class="phase-meta">Restart-safe state<span class="sep">|</span>Closes every auth hole</p>
+            <p>
+              The 2023 server is a good skeleton with three fatal gaps: nothing is stored,
+              identity is forgeable, and dispatchers trust the client's word about who is
+              acting. All three get closed here.
+            </p>
+            <p>
+              Match state stays in memory for speed but is <em>derived</em>: the source of truth is
+              the append-only move log. On boot, load matches with <code>status = 'playing'</code>,
+              replay their logs, subtract the wall-clock time that elapsed while the process was
+              down, and reschedule the flag timers. A restart becomes invisible instead of
+              catastrophic &mdash; which also lets the deliberate 4.7-day self-restart loop be deleted.
+            </p>
+            <ul class="deliv">
+              <li>SQLite store behind a narrow interface, with forward-only migrations</li>
+              <li>Nonce-challenge auth; sessions bound to the connection, never to a payload field</li>
+              <li>Every dispatcher derives its actor from the connection</li>
+              <li>Per-connection rate limits on moves, chat, and challenge creation</li>
+              <li>Module instances evicted when idle &mdash; the current Map is an unbounded leak</li>
+              <li>Server-authoritative clocks that survive restart, with lag grace</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PHASE 3 -->
+        <div class="phase">
+          <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
+            <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
+            <text x="26" y="29" text-anchor="middle" dominant-baseline="central">3</text>
+          </svg>
+          <div class="phase-body">
+            <h3>Client rebuild and the design pass</h3>
+            <p class="phase-meta">Vite + React 19<span class="sep">|</span>Mobile becomes playable</p>
+            <p>
+              The single most important change is not cosmetic. Right now a legal bow shot and
+              an ordinary one-cell step are rendered identically &mdash; both are just a slightly
+              lighter hex. <strong>The game's signature mechanic is invisible in its own
+              interface.</strong> Picking up a piece should draw the glide ray, mark what it would
+              capture, and make the bow that enables it legible on the board.
+            </p>
+            <p>
+              Second: the board only listens for <code>mousedown</code>/<code>mousemove</code>/<code>mouseup</code>.
+              Move to Pointer Events and support tap-to-select as well as drag, and the game becomes
+              playable on a phone for the first time.
+            </p>
+            <ul class="deliv">
+              <li>Bow-shot visualization &mdash; ray, capture target, contributing pieces</li>
+              <li>Pointer Events; tap-tap and drag both work; responsive board + collapsible panel</li>
+              <li>Semantic UI removed; a small deliberate component set in its place</li>
+              <li>Real piece artwork instead of the <code>&#9812;</code> glyph; clearer check indicator</li>
+              <li>Move list with the new notation; sharable game links; dark mode</li>
+              <li>Fix the React correctness bugs (hooks in <code>.map</code>, navigation during render, missing keys)</li>
+              <li>Memoize move generation instead of recomputing it three times per render</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PHASE 4 -->
+        <div class="phase">
+          <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
+            <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
+            <text x="26" y="29" text-anchor="middle" dominant-baseline="central">4</text>
+          </svg>
+          <div class="phase-body">
+            <h3>Tutorial, rebuilt client-side</h3>
+            <p class="phase-meta">Deletes server code<span class="sep">|</span>Reuses the 2020 script</p>
+            <p>
+              The old tutorial was a separate Node process that logged in as a privileged bot
+              user and mutated live match state over the wire via <code>resetPartial</code>. It
+              required a god-mode account, a <code>'tutorial'</code> special case threaded through
+              the server, a real match record, and a network round-trip per step. It is also,
+              in the 2023 port, entirely non-functional.
+            </p>
+            <p>
+              Replace it with a declarative script running against a local engine instance in the
+              browser. No server, no auth, no match record, instant reset, works offline, and it
+              deletes the <code>tutorial</code> formation, the <code>resetPartial</code> dispatcher,
+              and the tutorial-user branches from the server.
+            </p>
+<pre>type Step =
+  | { <b>say</b>: string }
+  | { <b>setup</b>: { cells: Record&lt;HexKey, PieceCode&gt;; reset?: boolean } }
+  | { <b>await</b>: MovePattern; hint?: HexKey[]; nudgeAfterMs?: number }
+  | { <b>wait</b>: number };</pre>
+            <ul class="deliv">
+              <li>The 2020 beats ported: move, spawn, capture, bow, bow shapes, recruit, king capture</li>
+              <li>New beats: check, checkmate, the clock</li>
+              <li>Hints that light up after a stall, so nobody gets stuck</li>
+              <li>Ends by offering a game against the bot</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PHASE 5 -->
+        <div class="phase">
+          <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
+            <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
+            <text x="26" y="29" text-anchor="middle" dominant-baseline="central">5</text>
+          </svg>
+          <div class="phase-body">
+            <h3>The bot</h3>
+            <p class="phase-meta">Heuristic now<span class="sep">|</span>Runs in a Web Worker</p>
+            <p>
+              Client-side in a Worker: free to scale, works with the site under load, and the
+              same module later powers hints and post-game analysis. A server-side lobby bot can
+              reuse it unchanged once it's worth the CPU.
+            </p>
+            <h4>Evaluation</h4>
+            <p>
+              Material and mobility are table stakes. The term that will actually make it feel
+              like it understands the game is <strong>bow potential</strong> &mdash; count completed
+              bows and formations one piece short of completion, weighted by whether they aim at
+              anything. Plus spawns in hand (a delayed pawn, worth somewhat less than a pawn on
+              the board), king safety measured as attackers on the king's cell versus its escape
+              squares, and mild centralization.
+            </p>
+            <h4>Search</h4>
+            <p>
+              Iterative-deepening alpha-beta, transposition table keyed by a Zobrist hash over
+              cells, side to move, and <em>spawns remaining</em> (they are part of the position),
+              captures-first move ordering with killer and history heuristics, and a quiescence
+              search over captures so it stops hanging pieces at the horizon. Difficulty is a
+              time budget plus a little evaluation noise at the lower tiers.
+            </p>
+          </div>
+        </div>
+
+        <!-- PHASE 6 -->
+        <div class="phase">
+          <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
+            <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
+            <text x="26" y="29" text-anchor="middle" dominant-baseline="central">6</text>
+          </svg>
+          <div class="phase-body">
+            <h3>Ship</h3>
+            <p class="phase-meta">One process<span class="sep">|</span>One file of state</p>
+            <p>
+              A single Deno process behind Caddy on a small VPS, SQLite in WAL mode on local
+              disk, Litestream streaming to object storage. Deploy is: build the client, rsync,
+              restart the unit.
+            </p>
+            <ul class="deliv">
+              <li>systemd unit with restart-on-failure; Caddy handling TLS and static assets</li>
+              <li>Structured logs, a health endpoint, and error reporting</li>
+              <li>Litestream verified by an actual restore drill, not just a config file</li>
+              <li>Seed the lobby &mdash; an empty lobby is the real launch risk, so the bot should be visibly challengeable from the front page</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <h4>Phase 0, before any of it</h4>
+          <p>
+            Scaffold the repo, wire up <code>deno.json</code> tasks, Vite, formatter and linter,
+            and CI that runs the test suite. Then commit both old repos as
+            <code>reference/</code> git submodules or a vendored snapshot, so the oracle for
+            Phase 1 can't drift or get lost.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= LEGALITY ================= -->
+      <section id="legality">
+        <h2>The legality shortcut</h2>
+        <p>
+          Worth calling out separately, because it is both the biggest performance win available
+          and the easiest rule to break by accident.
+        </p>
+        <p>
+          The current check, for every candidate move, generates <em>all</em> opponent replies,
+          applies each one to a full board copy, and scans the result for a surviving king. That
+          is quadratic in the move count with an allocation per node, and it runs on every React
+          render. But read what it actually asserts:
+        </p>
+        <div class="callout">
+          <p style="margin:0">
+            A move is illegal if and only if, after making it, the opponent has some reply after
+            which the mover controls <strong>zero</strong> kings.
+          </p>
+        </div>
+        <p>
+          A single reply captures at most one piece. So if you still have two or more kings after
+          your move, <em>no</em> reply can reduce you to zero, and the move is legal
+          unconditionally. Which means:
+        </p>
+        <ul>
+          <li><strong>Diarchy, triarchy and colonies need no legality filtering at all</strong> while two or more of your kings are alive &mdash; every pseudo-move is legal. The old code was doing enormous work to confirm this over and over.</li>
+          <li>With exactly one king, the test collapses to a single question: can any opponent pseudo-move land on that king's cell? Answer it with a reverse-attack query on one square instead of generating and applying the full reply set.</li>
+          <li>With zero kings you have already lost, and every move is "illegal" &mdash; which is exactly how the existing code reports checkmate.</li>
+        </ul>
+        <p>
+          Same semantics, dramatically less work. The perft golden numbers from Phase 1 are what
+          prove the equivalence rather than the argument above, which is the entire reason those
+          numbers get generated before the rewrite instead of after.
+        </p>
+      </section>
+
+      <!-- ================= SCHEMA ================= -->
+      <section id="schema">
+        <h2>Data model</h2>
+        <p>
+          Deliberately small. The move log is the source of truth for game state; everything else
+          is either identity or an index for the lobby.
+        </p>
+<pre><b>users</b>       id, display_name, kind(guest|claimed), created_at,
+            rating_mean, rating_std, rating_vol, games_played
+
+<b>devices</b>     pubkey PK, user_id FK, first_seen, last_seen
+            <i>-- a browser keypair; several may map to one user</i>
+
+<b>credentials</b> user_id FK, kind(password|oauth), identifier, secret_hash
+            <i>-- only exists once a guest claims their account</i>
+
+<b>matches</b>     id, variant_json, p0_user_id, p1_user_id, status, winner,
+            started_at, ended_at, p0_clock_ms, p1_clock_ms, move_start_ms
+
+<b>moves</b>       match_id FK, ply, type, from_idx, to_idx, at_ms
+            PRIMARY KEY (match_id, ply)   <i>-- append-only; state = replay</i>
+
+<b>challenges</b>  id, challenger_id, opponent_id, variant_json,
+            rating_min, rating_max, created_at, accepted_at, match_id
+
+<b>chat</b>        match_id FK, seq, user_id, at_ms, body</pre>
+
+        <p>
+          No board snapshots. At these sizes replaying a full move log is microseconds, and a
+          snapshot column is just a second source of truth waiting to disagree with the first.
+          If replay ever becomes a bottleneck &mdash; it won't &mdash; adding a periodic snapshot
+          is a non-breaking change.
+        </p>
+
+        <h3>Guest-first identity</h3>
+        <p>
+          A first-time visitor generates a keypair, the server creates a <code>users</code> row and
+          a <code>devices</code> row, and they are playing within a second &mdash; no signup, which
+          matters enormously for a game nobody has heard of. Claiming an account later attaches
+          a credential to the <em>existing</em> user row, so rating and game history carry over
+          rather than restarting. Logging in on a second device just adds another
+          <code>devices</code> row pointing at the same user.
+        </p>
+      </section>
+
+      <!-- ================= PROTOCOL ================= -->
+      <section id="protocol">
+        <h2>Protocol fixes</h2>
+
+        <h3>Authentication</h3>
+        <p>
+          Today the client sends a public key alongside a signature <em>of that same public key</em>.
+          Since both halves are on the wire and the message never changes, anyone who observes it
+          can replay it verbatim and become that user &mdash; ratings included. The
+          <code>TODO: Prevent replay attacks</code> in <code>packet.ts</code> is describing a live hole.
+        </p>
+<pre>server &rarr; client   <b>hello</b>     { nonce, serverTime }
+client &rarr; server   <b>identify</b>  { pubkey, sig(nonce) }
+server              <i>verify · look up device · bind session to connection</i></pre>
+        <p>
+          Fresh nonce per connection, so a captured packet is worthless. And the resulting
+          user id lives on the connection object &mdash; dispatchers stop reading
+          <code>challengerId</code> and <code>acceptorId</code> out of client payloads, which today
+          lets anyone create or retract a challenge in anyone else's name.
+        </p>
+
+        <h3>Reconnect and resync</h3>
+        <p>
+          The reconnect loop retries the socket forever but never re-sends <code>sub</code> for
+          modules it was already subscribed to. After any dropped connection you sit and stare at
+          a board that has silently stopped updating &mdash; probably the worst-feeling bug in the
+          current build, because it looks like the game froze rather than like the network
+          blipped.
+        </p>
+        <ul>
+          <li>Every broadcast carries a monotonic <code>seq</code> per module.</li>
+          <li>The client remembers its last <code>seq</code> and reconnects with <code>sub { name, since }</code>.</li>
+          <li>The server replays from a bounded ring buffer when the gap is small, and sends a full <code>reset</code> when it isn't.</li>
+          <li>Heartbeat ping/pong, so a dead socket is detected in seconds rather than whenever TCP notices.</li>
+          <li>A visible connection indicator, because silent staleness is worse than a shown reconnect.</li>
+        </ul>
+      </section>
+
+      <!-- ================= LEDGER ================= -->
+      <section id="ledger">
+        <h2>Bug ledger</h2>
+        <p>
+          Everything found while reading the 2023 codebase, with the phase that closes it. This
+          is the checklist the rewrite has to clear, not a list of things to fix in place.
+        </p>
+
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Phase</th><th>Issue</th><th>Detail</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag tag-phase">1</span></td>
+                <td>Resign is dead code</td>
+                <td><code>ResignMove</code> is in the <code>Move</code> union, but <code>reduceMove</code> has no case for it and the generator never emits it, so the server rejects every resignation. <code>Board.tsx</code> renders a <code>resignation</code> status that <code>MatchCodec</code> doesn't define &mdash; reaching it would call <code>undefined()</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">1</span></td>
+                <td>Quadratic legality check</td>
+                <td>Full opponent reply enumeration with a board copy per node, per candidate move. See the shortcut above.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">1</span></td>
+                <td>Board cache never hits</td>
+                <td><code>getBoard</code> keys a <code>WeakMap</code> on variant object identity, but every deserialized variant is a fresh object &mdash; so <code>makeBoard</code> re-runs constantly, and it does <code>arr.indexOf()</code> inside a loop.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">1</span></td>
+                <td>Formation rebuilt per cell</td>
+                <td><code>makeCells</code> calls <code>formations[...](variant)</code> inside <code>.map</code>, constructing the whole formation object once for every cell on the board.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">1</span></td>
+                <td>Thin draw rules</td>
+                <td>Draw only by two consecutive passes. No repetition rule, no move limit, no draw offers.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">2</span></td>
+                <td>Identity is replayable</td>
+                <td>Self-signed public key with no server nonce. Capture the identify packet, become that user.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">2</span></td>
+                <td>Dispatchers trust the payload</td>
+                <td><code>extendChallenge</code> and <code>retractChallenge</code> never check ownership against the connection; <code>acceptChallenge</code> records a client-supplied <code>acceptorId</code> while seating the connection's real user.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">2</span></td>
+                <td>All state is ephemeral</td>
+                <td>Module instances live in a <code>Map</code> that never evicts (an unbounded leak) and never persists &mdash; while <code>index.ts</code> deliberately restarts the process every 4.7 days, wiping ratings and live games.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">2</span></td>
+                <td>Player chat never worked</td>
+                <td>The <code>chat</code> dispatcher accepts messages only from the tutorial bot, though chat is stored in match state and rendered in the UI.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">2</span></td>
+                <td>HTTPS silently serves plaintext</td>
+                <td><code>server/index.ts</code> reads <code>HTTPS_PORT</code>, <code>TLS_KEY_FILE</code> and <code>TLS_CERT_FILE</code>, then passes none of them &mdash; <code>port</code>, <code>key</code> and <code>cert</code> are all commented out of the <code>Deno.serve</code> calls. <code>USE_HTTPS=1</code> serves HTTP on the default port.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">2</span></td>
+                <td>No rate limiting</td>
+                <td>Any connection can flood moves, challenges, or chat.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">3</span></td>
+                <td>Reconnect never resubscribes</td>
+                <td>The socket reconnects but no <code>sub</code> is re-sent, so the board silently freezes.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">3</span></td>
+                <td>Unplayable on touch devices</td>
+                <td>Mouse events only, despite a commit named "Responsive".</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">3</span></td>
+                <td>Bow shots are invisible</td>
+                <td>A glide capture across the board renders exactly like a one-cell step.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">3</span></td>
+                <td>React correctness</td>
+                <td><code>useState</code> inside <code>.map()</code> in <code>CreateGameForm</code>; <code>navigate()</code> called during render in <code>ChallengeItem</code>; missing <code>key</code> in <code>Lobby</code>; <code>MatchItem</code> opens a subscription per listed match.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">3</span></td>
+                <td>Move generation per render</td>
+                <td><code>Board.tsx</code> calls <code>enumerateLegalMoves</code> three times every render, plus a full history replay via <code>getPriorState</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">3</span></td>
+                <td>History browsing lies</td>
+                <td><code>getPriorState</code> hardcodes <code>status: 'playing'</code>, so reviewing a finished game shows it as in progress.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-phase">4</span></td>
+                <td>Tutorial is unreachable</td>
+                <td><code>common/tutorial.ts</code> is a one-line stub and the bot gate is <code>userId === 'abc123'</code> &mdash; but user ids are <code>hash(pubkey)</code>, so nothing can ever satisfy it.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-keep">note</span></td>
+                <td>Stakes multiply Glicko results</td>
+                <td>A match with <code>stakes: 4</code> feeds the same result into Glicko four times to amplify the rating swing. Works, but it isn't what Glicko means. Left as-is unless you want it revisited.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= DEFERRED ================= -->
+      <section id="deferred">
+        <h2>Still open</h2>
+        <p>None of these block starting Phase 1 &mdash; they're the decisions worth making before the phase that needs them.</p>
+
+        <h3>Before Phase 1</h3>
+        <ul>
+          <li><strong>Draw rules.</strong> Add threefold repetition and some move limit? A hex board with spawns can grind, and right now the only draw is by mutual pass.</li>
+          <li><strong>Multi-king semantics.</strong> Confirmed that in diarchy and triarchy you only lose when your <em>last</em> king falls, and losing one is a legal risk to accept. Intended, or should each king be individually protected?</li>
+          <li><strong>Any rules you always meant to change.</strong> Now is the moment &mdash; the perft goldens freeze the rules once they're generated.</li>
+        </ul>
+
+        <h3>Before Phase 3</h3>
+        <ul>
+          <li><strong>Visual direction.</strong> The current blue/red on grey hexes is serviceable but generic. Worth a real identity pass, especially the pieces.</li>
+          <li><strong>Domain and hosting budget.</strong> Is <code>gameofkings.io</code> still registered, and which VPS?</li>
+        </ul>
+
+        <h3>Before Phase 6</h3>
+        <ul>
+          <li><strong>Migrating old data.</strong> Is there a surviving Postgres dump from the 2020 deployment with real ratings and games worth importing, or does everything start fresh?</li>
+          <li><strong>Public or quiet relaunch.</strong> Determines how much the empty-lobby problem needs solving up front.</li>
+        </ul>
+      </section>
+
+      <footer>
+        Sources read: <code>~/proj/game-of-kings</code> (Node, 2020) &middot; <code>~/proj/game-of-kings-deno</code> (Deno, 2023)
+      </footer>
+
+    </main>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+{
+  "name": "@gok/engine",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./mod.ts",
+    "./hex": "./hex.ts",
+    "./board": "./board.ts",
+    "./types": "./types.ts"
+  }
+}

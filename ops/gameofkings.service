@@ -1,0 +1,39 @@
+# /etc/systemd/system/gameofkings.service
+#
+#   systemctl daemon-reload && systemctl enable --now gameofkings
+
+[Unit]
+Description=Game of Kings server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gameofkings
+Group=gameofkings
+WorkingDirectory=/srv/gameofkings/app
+
+Environment=GOK_HOST=127.0.0.1
+Environment=GOK_PORT=8787
+Environment=GOK_DB=/srv/gameofkings/data/gok.db
+EnvironmentFile=-/srv/gameofkings/app/.env
+
+# Least privilege: bind loopback only, read the app, write only the data directory.
+ExecStart=/usr/local/bin/deno run \
+  --allow-net=127.0.0.1 \
+  --allow-env \
+  --allow-read=/srv/gameofkings/app,/srv/gameofkings/data \
+  --allow-write=/srv/gameofkings/data \
+  server/main.ts
+
+Restart=on-failure
+RestartSec=2s
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/gameofkings/data
+
+[Install]
+WantedBy=multi-user.target

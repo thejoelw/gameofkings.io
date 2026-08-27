@@ -1,0 +1,41 @@
+{
+  "workspace": [
+    "./engine",
+    "./shared",
+    "./server",
+    "./bot"
+  ],
+
+  "tasks": {
+    "test": "deno test --allow-read --allow-write",
+    "test:watch": "deno test --allow-read --allow-write --watch",
+    "check": "deno check engine/ shared/ server/ bot/",
+    "fmt": "deno fmt",
+    "lint": "deno lint",
+    "ok": "deno fmt --check && deno lint && deno task check && deno task test",
+
+    "dev:server": "deno run --watch --allow-net --allow-env --allow-read --allow-write server/main.ts",
+    "dev:client": "cd client && npm run dev",
+    "build:client": "cd client && npm run build",
+
+    "perft": "deno run --allow-read engine/tools/perft_cli.ts",
+    "goldens": "deno run --allow-read --allow-write engine/tools/gen_goldens.ts"
+  },
+
+  "fmt": {
+    "singleQuote": true,
+    "lineWidth": 90,
+    "exclude": ["reference/", "client/dist/", "docs/"]
+  },
+
+  "lint": {
+    "exclude": ["reference/", "client/dist/"],
+    "rules": {
+      "tags": ["recommended"]
+    }
+  },
+
+  "imports": {
+    "@std/assert": "jsr:@std/assert@^1.0.14"
+  }
+}

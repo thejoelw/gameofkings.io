@@ -1,0 +1,37 @@
+# Add to the existing Caddyfile on the Hetzner box, alongside the scaffold.io site.
+#
+# Caddy serves the built client directly and only proxies the two dynamic paths, so
+# static assets never touch the Deno process.
+
+gameofkings.io, www.gameofkings.io {
+	encode zstd gzip
+
+	# WebSocket hub and JSON API.
+	@dynamic path /ws /ws/* /api/*
+	handle @dynamic {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	# Built client. Hashed assets are immutable; index.html must never be cached or
+	# clients pin themselves to a stale bundle after a deploy.
+	handle {
+		root * /srv/gameofkings/client
+
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/gameofkings.log
+	}
+}

@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+@theme {
+  /* The two player colours carried over from the original build. Everything else in
+     the palette is derived from them so the interface and the board agree. */
+  --color-player-0: #4771b2;
+  --color-player-1: #cf3759;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}

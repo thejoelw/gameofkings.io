@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+coverage/
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log

@@ -1,0 +1,18 @@
+# /etc/litestream.yml
+#
+# Continuous replication of the SQLite file. Restore with:
+#   litestream restore -o /srv/gameofkings/data/gok.db s3://BUCKET/gok
+#
+# A backup that has never been restored is not a backup. Do the drill before launch,
+# and put it in the calendar to repeat.
+
+dbs:
+  - path: /srv/gameofkings/data/gok.db
+    replicas:
+      - type: s3
+        bucket: CHANGEME
+        path: gok
+        endpoint: CHANGEME # e.g. <account>.r2.cloudflarestorage.com
+        region: auto
+        retention: 720h # 30 days
+        sync-interval: 10s

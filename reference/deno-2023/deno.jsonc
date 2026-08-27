@@ -1,0 +1,46 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "strict": true,
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns"
+    ],
+    "jsx": "react"
+  },
+  "lint": {},
+  "fmt": {
+    "exclude": ["README.md"],
+    "singleQuote": true
+  },
+  "tasks": {
+    "fmt": "deno fmt --options-single-quote --watch",
+    "lint": "deno lint --watch",
+    "build": "rm -rf build/ && cp -R static/ build/ && curl https://cdn.jsdelivr.net/npm/semantic-ui@2.5/dist/semantic.min.css --output build/semantic.min.css && deno run --allow-all build.ts",
+    "serve": "deno run --check --allow-net --allow-env --allow-read=build/ server/index.ts"
+  },
+  "imports": {
+    "@std/crypto": "jsr:@std/crypto@^1.0.4",
+    
+    "~/": "./",
+    "react": "https://esm.sh/react@18.2.0?target=esnext&pin=v130",
+    "react-dom": "https://esm.sh/react-dom@18.2.0?target=esnext&pin=v130",
+    "react-router-dom": "https://esm.sh/react-router-dom@6.14.2?target=esnext&pin=v130",
+
+    "secp256k1": "https://deno.land/x/secp256k1@2.0.0/index.ts",
+    "semantic-ui-react": "https://esm.sh/semantic-ui-react@v3.0.0-beta.0?target=esnext&pin=v130",
+    "__comment__": "Need to keep this version up-to-date with the css version in static/index.html",
+    "chroma-js": "https://esm.sh/chroma-js@2.4.0?target=esnext&pin=v130",
+    "honeycomb-grid": "https://esm.sh/honeycomb-grid@4.1.4?target=esnext&pin=v130",
+    "glicko2-lite": "https://esm.sh/glicko2-lite@3.2.0?target=esnext&pin=v130",
+
+    "io-ts": "https://esm.sh/io-ts@2.2.20?target=esnext&pin=v130",
+    "fp-ts": "https://esm.sh/fp-ts@2.16.0?target=esnext&pin=v130",
+
+    "std-latest/": "https://deno.land/std@0.196.0/",
+
+    "__comment__": "TODO: jspm.dev, esm.sh, and cdn.skypack.dev basically do the same thing (I think), so choose one?"
+  }
+}
