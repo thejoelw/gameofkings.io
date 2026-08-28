@@ -149,7 +149,7 @@ export class TutorialRun {
 
     if (matched) {
       this.clearTimer();
-      this.pending = undefined;
+      this.clearTask();
       this.tasksDone++;
       this.cursor++;
       this.run();
@@ -161,6 +161,22 @@ export class TutorialRun {
 
     this.onChange();
     return matched;
+  }
+
+  /**
+   * Forget the task that was being waited on, hint and nudge included.
+   *
+   * `run` overwrites all three when it reaches the next task, so for a while this was
+   * only clearing them a moment early. It is not: the last task has no next one, and
+   * without this the finished tutorial sat under an orange instruction telling the
+   * learner to make a move they had already made, with its hint still ringed on a board
+   * that had moved on.
+   */
+  private clearTask(): void {
+    this.pending = undefined;
+    this.pendingHint = [];
+    this.pendingNudge = undefined;
+    this.hintVisible = false;
   }
 
   /** Put the current task back the way it started. */
@@ -178,13 +194,10 @@ export class TutorialRun {
 
   restart(): void {
     this.clearTimer();
+    this.clearTask();
     this.position = this.emptyPosition();
     this.cursor = 0;
     this.lines = [];
-    this.pending = undefined;
-    this.pendingHint = [];
-    this.pendingNudge = undefined;
-    this.hintVisible = false;
     this.lastSetup = undefined;
     this.tasksDone = 0;
     this.run();

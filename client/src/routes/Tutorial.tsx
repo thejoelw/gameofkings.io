@@ -20,7 +20,7 @@ import { type Selection, targetsFor } from '../game/selection.ts';
 import { Board } from '../ui/Board.tsx';
 import { Reserve } from '../ui/Reserve.tsx';
 import { Button, Panel } from '../ui/primitives.tsx';
-import { navigate } from './router.ts';
+import { navigate, PLAY_HREF } from './router.ts';
 
 export function Tutorial() {
   const [view, setView] = useState<TutorialView | null>(null);
@@ -127,13 +127,22 @@ export function Tutorial() {
             </>
           )}
           {view.finished && (
-            <Button
-              tone='primary'
-              onClick={() => navigate('#/')}
-              className='flex-1'
-            >
-              Find a game
-            </Button>
+            <>
+              {
+                /* The tutorial ends by handing you an opponent, not a lobby. Knowing the
+                rules and having nobody to try them on is where a new player is lost. */
+              }
+              <Button
+                tone='primary'
+                onClick={() => navigate(PLAY_HREF)}
+                className='flex-1'
+              >
+                Play the bot
+              </Button>
+              <Button onClick={() => navigate('#/')} className='flex-1'>
+                Find a game
+              </Button>
+            </>
           )}
           <Button onClick={() => runRef.current?.restart()} className='flex-1'>
             Start over

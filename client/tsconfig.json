@@ -32,6 +32,9 @@
       ],
       "@gok/tutorial": [
         "../tutorial/mod.ts"
+      ],
+      "@gok/bot": [
+        "../bot/mod.ts"
       ]
     }
   },
@@ -40,7 +43,8 @@
     "vite.config.ts",
     "../engine",
     "../shared",
-    "../tutorial"
+    "../tutorial",
+    "../bot"
   ],
   "exclude": [
     "../engine/**/*.test.ts",
@@ -50,6 +54,7 @@
     "../engine/perft.ts",
     "../engine/perft_fast.ts",
     "../shared/**/*.test.ts",
-    "../tutorial/**/*.test.ts"
+    "../tutorial/**/*.test.ts",
+    "../bot/**/*.test.ts"
   ]
 }

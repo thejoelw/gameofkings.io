@@ -153,3 +153,58 @@ export const cellCentre = (board: Board, index: number): { x: number; y: number 
   x: board.xy[index * 2],
   y: board.xy[index * 2 + 1],
 });
+
+/**
+ * Every piece of `player`'s that could capture on `cell`, in cell order.
+ *
+ * The counting form of `isAttackedBy`, which stops at the first attacker because that is
+ * all legality ever needs to know. An evaluation wants the number: a king with two
+ * attackers and one flight square is in a different position from one with a single
+ * attacker, and a boolean cannot tell them apart.
+ *
+ * Deliberately a second traversal rather than a refactor of `isAttackedBy` into a
+ * callback both share. That function is the innermost loop of move generation — it runs
+ * once per candidate move — and making its call site polymorphic to save duplication here
+ * would be paying in the hottest place in the engine for tidiness in one of the coldest.
+ * The two are pinned together by a property test instead, the same way `describeBow` is
+ * pinned to the generator.
+ */
+export function attackersOf(
+  pos: FastPosition,
+  cell: number,
+  player: PlayerIndex,
+): number[] {
+  const { board, cells } = pos;
+  const found: number[] = [];
+
+  for (let dir = 0; dir < DIRECTION_COUNT; dir++) {
+    const n = board.neighborOf(cell, dir);
+    if (n === OFF_BOARD) continue;
+    const c = cells[n];
+    if (c !== 0 && ownerOf(c) === player) found.push(n);
+  }
+
+  // Gliders, found by walking each ray backwards to the first occupied cell — the only
+  // one that could be shooting down it.
+  for (let dir = 0; dir < DIRECTION_COUNT; dir++) {
+    const back = (dir + 3) % DIRECTION_COUNT;
+    let at = board.neighborOf(cell, back);
+
+    while (at !== OFF_BOARD) {
+      const c = cells[at];
+      if (c !== 0) {
+        // A glider adjacent to the cell is already in the list from the pass above; the
+        // shot and the step are the same move, and it must not be counted twice.
+        if (
+          ownerOf(c) === player && hasBow(pos, at, dir, player) && !found.includes(at)
+        ) {
+          found.push(at);
+        }
+        break;
+      }
+      at = board.neighborOf(at, back);
+    }
+  }
+
+  return found.sort((a, b) => a - b);
+}

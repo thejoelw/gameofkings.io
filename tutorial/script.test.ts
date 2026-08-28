@@ -101,6 +101,38 @@ Deno.test('the whole script can be played to the end', () => {
   assertEquals(run.view.finished, true);
   assertEquals(solved, run.view.progress.total, 'every task should have been solved');
   assertEquals(solved > 8, true, `only ${solved} tasks — the script has lost its middle`);
+
+  // Nothing of the last task should outlive it. The nudge and the hint are set when a
+  // task begins and were only ever cleared by the *next* task beginning, so the finished
+  // tutorial sat under an orange instruction to make a move the learner had already made,
+  // with its hint still ringed on a board that had moved past it.
+  assertEquals(run.view.nudge, undefined, 'a finished tutorial is still instructing');
+  assertEquals(run.view.hint, [], 'a finished tutorial is still pointing at cells');
+});
+
+Deno.test('a solved task takes its hint and its nudge with it', () => {
+  // The same property one task at a time, so a failure names the beat rather than just
+  // the end of the script.
+  const { run, timers } = start();
+
+  for (let guard = 0; guard < 100; guard++) {
+    timers.flush();
+    if (!run.view.awaiting) break;
+
+    // Ask for the hint, so there is definitely something to leave behind.
+    run.showHint();
+    assertNotEquals(run.view.hint.length + (run.view.nudge ? 1 : 0), 0);
+
+    const before = run.view.progress.done;
+    run.play(solve(run)!);
+    assertEquals(run.view.progress.done, before + 1);
+
+    // Either the next task has set its own, or there is none — never the previous one's.
+    if (!run.view.awaiting) {
+      assertEquals(run.view.nudge, undefined);
+      assertEquals(run.view.hint, []);
+    }
+  }
 });
 
 Deno.test('every setup is a position the learner can actually move in', () => {

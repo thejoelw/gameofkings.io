@@ -14,7 +14,7 @@ import { type LobbyState, reduceLobby } from '@gok/shared';
 
 import { useChannel, useConnection } from '../net/context.tsx';
 import { UserName, useUser } from '../net/useUser.tsx';
-import { LEARN_HREF, matchHref } from './router.ts';
+import { LEARN_HREF, matchHref, PLAY_HREF } from './router.ts';
 import { AccountDialog } from './Account.tsx';
 import { Button, Empty, Field, Panel, Select } from '../ui/primitives.tsx';
 import { ConnectionBadge } from '../ui/Chrome.tsx';
@@ -33,7 +33,10 @@ export function Lobby() {
   return (
     <div className='mx-auto grid w-full max-w-5xl gap-4 p-4 lg:grid-cols-[1fr_20rem]'>
       <div className='flex flex-col gap-4'>
-        <FirstTime />
+        <div className='grid gap-3 sm:grid-cols-2'>
+          <FirstTime />
+          <PlayTheBot />
+        </div>
         <NewGame />
         <Panel
           title='Open challenges'
@@ -42,7 +45,12 @@ export function Lobby() {
           {!state || state.challenges.length === 0
             ? (
               <Empty>
-                Nobody is waiting for a game. Post a challenge and it appears here.
+                Nobody is waiting for a game. Post a challenge and it appears here — or
+                {' '}
+                <a href={PLAY_HREF} className='text-accent hover:underline'>
+                  play the bot
+                </a>{' '}
+                while you wait.
               </Empty>
             )
             : (
@@ -100,17 +108,44 @@ function FirstTime() {
   return (
     <a
       href={LEARN_HREF}
-      className='flex items-center gap-3 rounded-lg border border-accent bg-accent-soft
+      className='flex flex-col gap-1 rounded-lg border border-accent bg-accent-soft
         px-4 py-3 text-sm transition-colors hover:brightness-105'
     >
-      <span className='flex-1'>
-        <strong className='font-semibold text-accent'>New here?</strong>{' '}
-        <span className='text-ink-2'>
-          Two pieces, one board, and a bow that shoots one of your own pawns across it.
-          Five minutes, against nobody.
-        </span>
+      <strong className='font-semibold text-accent'>New here?</strong>
+      <span className='text-ink-2'>
+        Two pieces, one board, and a bow that shoots one of your own pawns across it. Five
+        minutes, against nobody.
       </span>
-      <span className='shrink-0 font-mono text-xs text-accent'>How to play &rarr;</span>
+      <span className='mt-auto pt-1 font-mono text-xs text-accent'>
+        How to play &rarr;
+      </span>
+    </a>
+  );
+}
+
+/**
+ * The other way in, and the answer to an empty lobby.
+ *
+ * An empty lobby is the real risk at relaunch: somebody arrives, finds nobody waiting,
+ * and leaves. A bot that runs in their own browser means there is always a game, and it
+ * costs nothing to offer — which is why it is on the front page rather than tucked behind
+ * a menu.
+ */
+function PlayTheBot() {
+  return (
+    <a
+      href={PLAY_HREF}
+      className='flex flex-col gap-1 rounded-lg border border-rule bg-surface px-4 py-3
+        text-sm transition-colors hover:border-rule-strong hover:bg-raised'
+    >
+      <strong className='font-semibold text-ink'>Play the bot</strong>
+      <span className='text-ink-2'>
+        Four difficulties, no waiting and no account. It runs in this tab, so it works
+        even when nobody else is here.
+      </span>
+      <span className='mt-auto pt-1 font-mono text-xs text-muted'>
+        Start a game &rarr;
+      </span>
     </a>
   );
 }

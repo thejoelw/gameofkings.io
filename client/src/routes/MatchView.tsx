@@ -199,7 +199,7 @@ export function MatchView({ id }: { id: string }) {
             </span>
           }
         >
-          <MoveList match={match} ply={live ? -1 : ply} onSeek={setPly} />
+          <MoveList moves={match.moves} ply={live ? -1 : ply} onSeek={setPly} />
         </Panel>
 
         <SeatRow

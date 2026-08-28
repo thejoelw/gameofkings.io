@@ -83,6 +83,18 @@ export function Board({
   onPlay,
 }: BoardProps) {
   const groupRef = useRef<SVGGElement>(null);
+  /**
+   * Whether the press that began this gesture already played a move.
+   *
+   * A tap fires `pointerdown` and `pointerup` on the same cell, and both handlers look
+   * the destination up in the same `targets`. React normally re-renders in between —
+   * clearing the selection, and with it the targets — so the second handler finds
+   * nothing. That is a race, not a guarantee, and losing it plays the move twice. The
+   * server refuses a duplicate and the tutorial ignores one, so it stayed invisible until
+   * a local game against the bot, where this component is the only referee and the second
+   * copy is an illegal move.
+   */
+  const playedThisGesture = useRef(false);
   const [hover, setHover] = useState<number | null>(null);
   const [drag, setDrag] = useState<
     { from: number; at: Point; moved: boolean } | null
@@ -139,6 +151,8 @@ export function Board({
 
   const handlePointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
     if (!interactive) return;
+    playedThisGesture.current = false;
+
     const cell = resolve(event);
     if (cell === null) {
       onSelect(null);
@@ -147,6 +161,7 @@ export function Board({
 
     const result = press(cells, toMove, targets, selection, cell);
     if (result.action === 'play') {
+      playedThisGesture.current = true;
       onPlay(result.move);
       onSelect(null);
       return;
@@ -186,6 +201,14 @@ export function Board({
 
   const handlePointerUp = (event: React.PointerEvent<SVGSVGElement>) => {
     if (!interactive) return;
+
+    if (playedThisGesture.current) {
+      playedThisGesture.current = false;
+      setDrag(null);
+      setHover(null);
+      return;
+    }
+
     const cell = resolve(event);
     const wasDragging = drag?.moved ?? false;
     setDrag(null);
@@ -225,6 +248,7 @@ export function Board({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={() => {
+        playedThisGesture.current = false;
         setDrag(null);
         setHover(null);
       }}

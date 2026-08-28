@@ -9,9 +9,16 @@ import { type LobbyState, reduceLobby } from '@gok/shared';
 import { ConnectionProvider, useChannel, useConnection } from './net/context.tsx';
 import { Lobby, SelfBadge } from './routes/Lobby.tsx';
 import { MatchView } from './routes/MatchView.tsx';
+import { Play } from './routes/Play.tsx';
 import { Tutorial } from './routes/Tutorial.tsx';
 import { matchHref, navigate, useRoute } from './routes/router.ts';
-import { ConnectionBadge, LearnLink, ThemeToggle, Wordmark } from './ui/Chrome.tsx';
+import {
+  BotLink,
+  ConnectionBadge,
+  LearnLink,
+  ThemeToggle,
+  Wordmark,
+} from './ui/Chrome.tsx';
 
 export default function App() {
   return (
@@ -30,6 +37,7 @@ function Shell() {
       <header className='flex shrink-0 items-center gap-3 border-b border-rule bg-surface px-3 py-2'>
         <Wordmark />
         <LearnLink />
+        <BotLink />
         <ConnectionBadge status={status} />
         <div className='ml-auto flex items-center gap-2'>
           <SelfBadge />
@@ -48,6 +56,7 @@ function Shell() {
       >
         {route.name === 'match' && <MatchView id={route.id} />}
         {route.name === 'learn' && <Tutorial />}
+        {route.name === 'play' && <Play />}
         {route.name === 'lobby' && <Lobby />}
       </main>
 

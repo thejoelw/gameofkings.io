@@ -105,6 +105,24 @@ export function LearnLink() {
   );
 }
 
+/**
+ * A standing link to the bot.
+ *
+ * Next to the tutorial rather than buried in the lobby, because the two answer the same
+ * question — "can I try this without waiting for anybody" — and the answer should be
+ * visible from every screen.
+ */
+export function BotLink() {
+  return (
+    <a
+      href='#/play'
+      className='rounded-md px-2 py-1 text-sm text-ink-2 hover:bg-raised hover:text-ink'
+    >
+      Play the bot
+    </a>
+  );
+}
+
 export function Wordmark() {
   return (
     <a

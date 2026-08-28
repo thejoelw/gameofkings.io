@@ -9,12 +9,13 @@ import { assertEquals } from '@std/assert';
 
 import { getBoard } from './board.ts';
 import {
+  attackersOf,
   describeBow,
   describeBows,
   legalMovesFrom,
   threatenedKings,
 } from './analysis.ts';
-import { generateLegalMoves, legalMoves, MoveList } from './movegen.ts';
+import { generateLegalMoves, isAttackedBy, legalMoves, MoveList } from './movegen.ts';
 import { fromPosition, initialPosition, makeMove, ownerOf } from './position.ts';
 import { makePosition } from './setup.ts';
 import { positionByName, POSITIONS } from './testing/positions.ts';
@@ -168,5 +169,44 @@ Deno.test('every threatened king is reported, not just the one that matters', ()
   assertEquals(threatened.length > 0, true, 'the exposed king should be marked');
   for (const cell of threatened) {
     assertEquals(pos.cells[cell] !== 0, true, 'a threatened king must be a real piece');
+  }
+});
+
+Deno.test('attackersOf agrees with isAttackedBy on every cell of every position', () => {
+  // The two walk the board separately — one stops at the first attacker, the other
+  // collects them all — so nothing but a test keeps them saying the same thing. Run over
+  // random play as well as the hand-built cases, because the disagreement to fear is a
+  // bow arrangement neither of us thought to write down.
+  const check = (pos: ReturnType<typeof fromPosition>, where: string) => {
+    for (let cell = 0; cell < pos.cells.length; cell++) {
+      for (const player of [0, 1] as const) {
+        const found = attackersOf(pos, cell, player);
+        assertEquals(
+          found.length > 0,
+          isAttackedBy(pos, cell, player),
+          `${where}: cell ${cell}, player ${player}`,
+        );
+        // Every attacker named must be a piece of that player's.
+        for (const from of found) {
+          assertEquals(pos.cells[from] !== 0, true, `${where}: empty attacker ${from}`);
+          assertEquals(ownerOf(pos.cells[from]), player, `${where}: wrong owner`);
+        }
+        assertEquals(new Set(found).size, found.length, `${where}: duplicate attacker`);
+      }
+    }
+  };
+
+  for (const { name, setup } of POSITIONS) {
+    check(fromPosition(makePosition(setup)), name);
+  }
+
+  const random = rng(4242);
+  const pos = initialPosition(variantOf('diarchy', 4));
+  const list = new MoveList();
+  for (let ply = 0; ply < 120; ply++) {
+    check(pos, `random ply ${ply}`);
+    generateLegalMoves(pos, list);
+    if (list.length === 0) break;
+    makeMove(pos, list.at(Math.floor(random() * list.length)));
   }
 });

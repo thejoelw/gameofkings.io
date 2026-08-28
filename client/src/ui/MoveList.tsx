@@ -9,36 +9,41 @@
 
 import { useEffect, useRef } from 'react';
 
-import type { MatchState } from '@gok/shared';
 import { Empty } from './primitives.tsx';
 
+/**
+ * Just the notation, not a whole match.
+ *
+ * A local game against the bot has a move log and no match record — nothing on a server,
+ * no players, no clock — and it should still be able to show its own scoresheet.
+ */
 export function MoveList({
-  match,
+  moves,
   ply,
   onSeek,
 }: {
-  match: MatchState;
+  moves: readonly { readonly san: string }[];
   ply: number;
   onSeek(ply: number): void;
 }) {
   const endRef = useRef<HTMLDivElement>(null);
-  const live = ply >= match.moves.length;
+  const live = ply >= moves.length;
 
   useEffect(() => {
     if (live) endRef.current?.scrollIntoView({ block: 'end' });
-  }, [live, match.moves.length]);
+  }, [live, moves.length]);
 
-  if (match.moves.length === 0) {
+  if (moves.length === 0) {
     return <Empty>No moves yet.</Empty>;
   }
 
   // Two half-moves to a row, numbered the way a scoresheet is.
   const rows: Array<[number, string | null, string | null]> = [];
-  for (let i = 0; i < match.moves.length; i += 2) {
+  for (let i = 0; i < moves.length; i += 2) {
     rows.push([
       i / 2 + 1,
-      match.moves[i]?.san ?? null,
-      match.moves[i + 1]?.san ?? null,
+      moves[i]?.san ?? null,
+      moves[i + 1]?.san ?? null,
     ]);
   }
 
