@@ -23,6 +23,9 @@ export * from './position.ts';
 export * from './movegen.ts';
 export * from './game.ts';
 
+// Explaining a position, for interfaces and the tutorial.
+export * from './analysis.ts';
+
 // Reading and writing positions and moves.
 export * from './setup.ts';
 export * from './notation.ts';

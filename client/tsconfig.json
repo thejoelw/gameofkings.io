@@ -1,29 +1,50 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": false,
     "verbatimModuleSyntax": true,
-
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-
     "paths": {
-      "@gok/engine": ["../engine/mod.ts"],
-      "@gok/shared": ["../shared/mod.ts"]
+      "@gok/engine": [
+        "../engine/mod.ts"
+      ],
+      "@gok/shared": [
+        "../shared/mod.ts"
+      ],
+      "zod": [
+        "./node_modules/zod"
+      ]
     }
   },
-  "include": ["src", "vite.config.ts", "../engine", "../shared"],
-  "exclude": ["../engine/**/*.test.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "../engine",
+    "../shared"
+  ],
+  "exclude": [
+    "../engine/**/*.test.ts",
+    "../engine/tools/**",
+    "../engine/oracle/**",
+    "../engine/testing/**",
+    "../engine/perft.ts",
+    "../engine/perft_fast.ts",
+    "../shared/**/*.test.ts"
+  ]
 }

@@ -14,7 +14,7 @@ import {
   reduceMatch,
 } from '@gok/shared';
 
-import { ABORT_TIMEOUT_MS, LAG_GRACE_MS } from './clock.ts';
+import { ABORT_TIMEOUT_MS, LAG_GRACE_MS } from '@gok/shared';
 import { ROOM_TTL_MS } from './hub.ts';
 import {
   Harness,

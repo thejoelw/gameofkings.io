@@ -7,6 +7,8 @@
  */
 
 export * from './base64.ts';
+export * from './client.ts';
+export * from './clock.ts';
 export * from './identity.ts';
 export * from './protocol.ts';
 export * from './wire.ts';

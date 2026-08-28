@@ -1,85 +1,81 @@
-import { useEffect, useState } from 'react';
-
-import { getBoard } from '@gok/engine';
-
-import HexBoard from './HexBoard.tsx';
-
-type Health = { ok: boolean; protocol: number; uptimeMs: number };
-
 /**
- * Phase 0 scaffold. It exists to prove three things end to end before Phase 1 starts:
- * the engine compiles in the browser from the same source the server uses, Tailwind is
- * wired up, and the dev proxy reaches the Deno process.
+ * The shell: connection, header, and which of the two screens to show.
  */
+
+import { useEffect, useRef } from 'react';
+
+import { type LobbyState, reduceLobby } from '@gok/shared';
+
+import { ConnectionProvider, useChannel, useConnection } from './net/context.tsx';
+import { Lobby, SelfBadge } from './routes/Lobby.tsx';
+import { MatchView } from './routes/MatchView.tsx';
+import { matchHref, navigate, useRoute } from './routes/router.ts';
+import { ConnectionBadge, ThemeToggle, Wordmark } from './ui/Chrome.tsx';
+
 export default function App() {
-  const [radius, setRadius] = useState(4);
-  const [health, setHealth] = useState<Health | null>(null);
-  const [healthError, setHealthError] = useState<string | null>(null);
+  return (
+    <ConnectionProvider>
+      <Shell />
+    </ConnectionProvider>
+  );
+}
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/health')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((data) => !cancelled && setHealth(data))
-      .catch((err) => !cancelled && setHealthError(String(err.message ?? err)));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const board = getBoard(radius);
+function Shell() {
+  const route = useRoute();
+  const { status } = useConnection();
 
   return (
-    <div className='flex h-full flex-col bg-neutral-50 text-neutral-900'>
-      <header className='flex items-center gap-4 border-b border-neutral-200 bg-white px-4 py-3'>
-        <h1 className='text-lg font-semibold tracking-tight'>Game of Kings</h1>
-        <span className='rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs text-neutral-500'>
-          phase 0 scaffold
-        </span>
-
+    <div className='flex h-full flex-col bg-ground text-ink'>
+      <header className='flex shrink-0 items-center gap-3 border-b border-rule bg-surface px-3 py-2'>
+        <Wordmark />
+        <ConnectionBadge status={status} />
         <div className='ml-auto flex items-center gap-2'>
-          <label htmlFor='radius' className='text-sm text-neutral-500'>
-            Radius
-          </label>
-          <select
-            id='radius'
-            className='rounded border border-neutral-300 bg-white px-2 py-1 text-sm'
-            value={radius}
-            onChange={(e) => setRadius(Number(e.target.value))}
-          >
-            {[2, 3, 4, 5, 6].map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+          <SelfBadge />
+          <ThemeToggle />
         </div>
       </header>
 
-      <main className='flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-4'>
-        <HexBoard board={board} className='max-h-[70vh] w-full max-w-2xl' />
-
-        <p className='font-mono text-xs text-neutral-500'>
-          radius {board.radius} &middot; {board.size} cells
-        </p>
+      <main className='min-h-0 flex-1 overflow-y-auto lg:overflow-hidden'>
+        {route.name === 'match' ? <MatchView id={route.id} /> : <Lobby />}
       </main>
 
-      <footer className='border-t border-neutral-200 bg-white px-4 py-2 font-mono text-xs'>
-        {health && (
-          <span className='text-emerald-700'>
-            server ok &middot; protocol v{health.protocol}
-          </span>
-        )}
-        {healthError && (
-          <span className='text-neutral-500'>
-            server unreachable ({healthError}) &mdash; run{' '}
-            <code className='text-neutral-700'>deno task dev:server</code>
-          </span>
-        )}
-        {!health && !healthError && (
-          <span className='text-neutral-400'>checking server&hellip;</span>
-        )}
-      </footer>
+      <StartedMatchWatcher />
     </div>
   );
+}
+
+/**
+ * Take a player to their game when it starts.
+ *
+ * Whoever accepts a challenge is subscribed to the match by the server, but the player
+ * who *posted* it is still sitting in the lobby, and should not have to spot their own
+ * game appearing in a list. Only newly started matches count: this must not drag someone
+ * back into a game they deliberately navigated away from.
+ *
+ * The navigation happens in an effect. The 2023 lobby called its router during render,
+ * which React explicitly forbids and which produced a redirect loop whenever the lobby
+ * updated while a match was live.
+ */
+function StartedMatchWatcher() {
+  const { userId } = useConnection();
+  const { state: lobby } = useChannel<LobbyState, never>('lobby', reduceLobby);
+  const known = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    if (!lobby || !userId) return;
+
+    // The first snapshot is what already existed; only what appears after it is "new".
+    if (known.current === null) {
+      known.current = new Set(lobby.live.map((m) => m.id));
+      return;
+    }
+
+    for (const match of lobby.live) {
+      if (known.current.has(match.id)) continue;
+      known.current.add(match.id);
+      if (match.players.includes(userId)) navigate(matchHref(match.id));
+    }
+  }, [lobby, userId]);
+
+  return null;
 }

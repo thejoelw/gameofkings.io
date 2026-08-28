@@ -14,6 +14,7 @@
 import type { MatchStatus, PlayerIndex, Variant } from '@gok/engine';
 import {
   type ChatLine,
+  computeClocks,
   INITIAL_RATING,
   type MatchState,
   type PlayedMove,
@@ -21,7 +22,6 @@ import {
   type UserState,
 } from '@gok/shared';
 
-import { computeClocks } from './clock.ts';
 import type { Database } from './db.ts';
 
 export interface UserRecord extends UserState {

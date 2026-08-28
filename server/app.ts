@@ -22,8 +22,10 @@ import {
   type Variant,
 } from '@gok/engine';
 import {
+  afterMove,
   type Challenge,
   type ChatLine,
+  deadline,
   EMPTY_LOBBY,
   LOBBY,
   type LobbyEvent,
@@ -37,12 +39,12 @@ import {
   reduceLobby,
   reduceMatch,
   reduceUser,
+  remaining,
   userChannel,
   type UserEvent,
   type UserState,
 } from '@gok/shared';
 
-import { afterMove, deadline, remaining } from './clock.ts';
 import { Hub, Room, type Sink } from './hub.ts';
 import { newId, userIdFromKey } from './ids.ts';
 import { rateMatch, type Score } from './rating.ts';

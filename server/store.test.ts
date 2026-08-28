@@ -12,7 +12,7 @@ import { INITIAL_RATING, type PlayedMove } from '@gok/shared';
 import { migrate, openDatabase } from './db.ts';
 import { MIGRATIONS } from './migrations.ts';
 import { Store } from './store.ts';
-import { computeClocks, LAG_GRACE_MS } from './clock.ts';
+import { computeClocks, LAG_GRACE_MS } from '@gok/shared';
 
 const VARIANT: Variant = {
   radius: 4,

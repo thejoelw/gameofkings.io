@@ -14,10 +14,15 @@
  * a restart is invisible.
  *
  * There is one deliberate exception, below: a match nobody has really started yet.
+ *
+ * This lives in `shared/` rather than the server because the client needs it too. A
+ * client browsing back through a game has to show the clocks as they stood at that move,
+ * and the only honest way to do that is to run the same function over a prefix of the
+ * log. The 2023 client left the live clocks ticking under a historical position.
  */
 
 import type { Variant } from '@gok/engine';
-import type { MatchState, PlayedMove } from '@gok/shared';
+import type { MatchState, PlayedMove } from './wire.ts';
 
 /**
  * Per-move allowance for network latency. The client's move is stamped when it reaches

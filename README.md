@@ -14,18 +14,18 @@ anything it reaches — including pawns, which are otherwise immune to other paw
 
 ## Status
 
-Phase 2 of 6 complete. The rules engine is written down and pinned by a perft suite
-generated from the 2023 build, and the server behind it now persists everything, survives
-a restart mid-game, and closes the authentication holes the old build shipped with. The
-client rebuild is next.
+Phase 3 of 6 complete. The rules engine is pinned by a perft suite generated from the 2023
+build, the server persists everything and survives a restart mid-game, and the client is
+rebuilt: the bow is drawn on the board, the game is playable with a finger, and browsing
+back through a game shows what was actually true at that move. The tutorial is next.
 
 | Phase |                                |          |
 | ----- | ------------------------------ | -------- |
 | 0     | Scaffold, toolchain, CI        | **done** |
 | 1     | Engine core, pinned by perft   | **done** |
 | 2     | Server, persistence, auth      | **done** |
-| 3     | Client rebuild and design pass | next     |
-| 4     | Tutorial                       |          |
+| 3     | Client rebuild and design pass | **done** |
+| 4     | Tutorial                       | next     |
 | 5     | Bot                            |          |
 | 6     | Ship                           |          |
 
@@ -33,7 +33,8 @@ The engine reproduces 108 golden perft cases — 16.5M nodes — from the 2023 i
 exactly, between 62x and 618x faster, and adds move notation, threefold repetition and
 working resignation, none of which existed before. The server stores a match as its move
 log and derives everything else from it, so both clocks and the position come back exactly
-after a restart.
+after a restart. The client replays that same log through the same engine, so the two
+cannot disagree about what is on the board.
 
 ## Getting started
 
@@ -52,8 +53,8 @@ migrates it at every boot; set `GOK_DB` to put it elsewhere.
 
     engine/     rules, geometry, movegen — zero dependencies, zero I/O
     bot/        evaluation and search (phase 5)
-    shared/     wire schemas shared by client and server
-    server/     Deno: WebSocket hub, SQLite store, clocks, auth
+    shared/     wire schemas, reducers, clocks, and the protocol client
+    server/     Deno: WebSocket hub, SQLite store, auth
     client/     Vite + React
     ops/        Caddy, systemd, Litestream
     reference/  frozen snapshots of the 2020 and 2023 builds — see reference/README.md

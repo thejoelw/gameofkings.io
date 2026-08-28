@@ -72,7 +72,13 @@ export class MoveList {
  * Requires friendly pieces at `(dir+2)%6` and `(dir+4)%6`, and an on-board *empty* cell
  * at `(dir+3)%6` — the cell directly behind the glider.
  */
-function hasBow(
+/**
+ * Whether a bow is live for `player` firing from `from` in direction `dir` (§4).
+ *
+ * Exported because an interface has to be able to say *why* a move is legal, not just
+ * that it is — see `analysis.ts`. It stays the only place the condition is decided.
+ */
+export function hasBow(
   pos: FastPosition,
   from: number,
   dir: number,

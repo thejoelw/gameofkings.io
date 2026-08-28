@@ -1,14 +1,175 @@
 @import 'tailwindcss';
 
+/*
+ * Game of Kings — visual system.
+ *
+ * The board is the design. Everything around it is deliberately quiet so that the one
+ * dramatic element on screen can be the bow: the arc through the two flanking pieces and
+ * the arrow leaving the third. The 2023 client drew a bow shot and an ordinary step
+ * identically, so the game's signature mechanic was invisible in its own interface.
+ *
+ * Four hues, and each one means exactly one thing:
+ *   - two player colours, carried over from the original build, used only for pieces
+ *   - teal for interface chrome, so a button can never be mistaken for a player
+ *   - amber for a king under threat, which is neither player's colour on purpose
+ */
+
 @theme {
-  /* The two player colours carried over from the original build. Everything else in
-     the palette is derived from them so the interface and the board agree. */
+  --color-ground: #e9edf2;
+  --color-surface: #ffffff;
+  --color-raised: #f4f6f9;
+  --color-ink: #10151c;
+  --color-ink-2: #45505e;
+  --color-muted: #78838f;
+  --color-rule: #d3dae2;
+  --color-rule-strong: #b8c2cd;
+
+  /* The board. Three tones because a hex grid has three axes: colouring cells by
+     (q - r) mod 3 gives every neighbour a different tone, which is how hex chess boards
+     have always been drawn and what lets the eye follow a ray across the board. */
+  --color-cell-a: #d8dfe7;
+  --color-cell-b: #d2dae3;
+  --color-cell-c: #dee4eb;
+
   --color-player-0: #4771b2;
   --color-player-1: #cf3759;
+
+  --color-accent: #10736a;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #dcefec;
+  --color-alert: #c98a1e;
+  --color-alert-soft: #f8eed8;
+
+  --font-display: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* Dark is a redefinition of the same tokens, never a separate set of rules. The media
+   query is guarded so an explicit light choice beats a dark operating system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-ground: #0c1016;
+    --color-surface: #141a22;
+    --color-raised: #1b232d;
+    --color-ink: #e6ebf2;
+    --color-ink-2: #a9b4c2;
+    --color-muted: #6d7987;
+    --color-rule: #232c38;
+    --color-rule-strong: #33404f;
+
+    --color-cell-a: #1e242e;
+    --color-cell-b: #232a35;
+    --color-cell-c: #1a2029;
+
+    --color-player-0: #6f9ae0;
+    --color-player-1: #e8617f;
+
+    --color-accent: #3fc4b4;
+    --color-accent-ink: #06231f;
+    --color-accent-soft: #0f2b28;
+    --color-alert: #e0ac4a;
+    --color-alert-soft: #2b2211;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-ground: #0c1016;
+  --color-surface: #141a22;
+  --color-raised: #1b232d;
+  --color-ink: #e6ebf2;
+  --color-ink-2: #a9b4c2;
+  --color-muted: #6d7987;
+  --color-rule: #232c38;
+  --color-rule-strong: #33404f;
+
+  --color-cell-a: #1e242e;
+  --color-cell-b: #232a35;
+  --color-cell-c: #1a2029;
+
+  --color-player-0: #6f9ae0;
+  --color-player-1: #e8617f;
+
+  --color-accent: #3fc4b4;
+  --color-accent-ink: #06231f;
+  --color-accent-soft: #0f2b28;
+  --color-alert: #e0ac4a;
+  --color-alert-soft: #2b2211;
+}
+
+/*
+ * The mark knocked out of a piece.
+ *
+ * Deliberately outside `@theme`: Tailwind v4 emits only the theme variables some
+ * generated utility refers to, and nothing generates a utility for these — they are read
+ * by `var()` from an SVG `fill`. Left in `@theme` they are pruned from the stylesheet and
+ * every crown silently falls back to black.
+ */
+:root {
+  --piece-ink-0: #ffffff;
+  --piece-ink-1: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --piece-ink-0: #0b1018;
+    --piece-ink-1: #1c0c11;
+  }
+}
+
+:root[data-theme='dark'] {
+  --piece-ink-0: #0b1018;
+  --piece-ink-1: #1c0c11;
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  /* The board is a drag surface; a pull-to-refresh in the middle of a move is not. */
+  overscroll-behavior: none;
+}
+
+/* Anything numeric that changes in place — clocks above all — must not jitter. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The king that can be taken. A slow pulse rather than a colour alone, because the
+   board already spends both player colours and a third would fight them. */
+@keyframes threat-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.threat-ring {
+  animation: threat-pulse 1.8s ease-in-out infinite;
 }
