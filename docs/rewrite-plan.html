@@ -530,7 +530,7 @@
       <span class="chip">Identity <b>Guest-first</b></span>
       <span class="chip">Bot <b>Heuristic &rarr; search</b></span>
       <span class="chip">Order <b>Engine before UI</b></span>
-      <span class="chip chip-done">Shipped <b>Phases 0&ndash;2</b></span>
+      <span class="chip chip-done">Shipped <b>Phases 0&ndash;3</b></span>
     </div>
   </header>
 
@@ -841,14 +841,14 @@
         </div>
 
         <!-- PHASE 3 -->
-        <div class="phase">
+        <div class="phase phase-done">
           <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
             <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">3</text>
           </svg>
           <div class="phase-body">
-            <h3>Client rebuild and the design pass<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
-            <p class="phase-meta">Vite + React 19<span class="sep">|</span>Mobile becomes playable</p>
+            <h3>Client rebuild and the design pass<span class="done-flag">done</span></h3>
+            <p class="phase-meta">Vite + React 19<span class="sep">|</span>The bow becomes visible<span class="sep">|</span>Playable on a phone</p>
             <p>
               The single most important change is not cosmetic. Right now a legal bow shot and
               an ordinary one-cell step are rendered identically &mdash; both are just a slightly
@@ -870,6 +870,43 @@
               <li>Fix the React correctness bugs (hooks in <code>.map</code>, navigation during render, missing keys)</li>
               <li>Memoize move generation instead of recomputing it three times per render</li>
             </ul>
+
+            <h4>What shipped</h4>
+            <p>
+              The board draws the bow as a bow. The two flanking pieces are its tips, the
+              arc runs forward through the piece between them, and the string is drawn back
+              into the cell behind &mdash; which is exactly the cell §4 requires to be
+              empty, so the drawing explains the condition instead of asserting it. The
+              arrow is nocked there and flies through the piece to whatever the ray can
+              reach, because the piece <em>is</em> the arrow.
+            </p>
+            <p>
+              That needed a new engine module. <code>analysis.ts</code> answers <em>why</em>
+              rather than <em>what</em>: <code>describeBow</code> asks the generator's own
+              <code>hasBow</code> whether the bow is live and only then works out which
+              cells made it so, so a renderer cannot drift from the rules. A property test
+              across random play caught the first version, which described the
+              <em>geometric</em> ray rather than the legal one &mdash; a pinned piece would
+              have been offered a shot the server then refused.
+            </p>
+            <p>
+              The protocol client moved into <code>shared/</code> and is tested there,
+              because reconnection is wire behaviour and it is what failed silently in
+              2023. Every channel resubscribes on reconnect, a gap in the sequence numbers
+              triggers a resync rather than a wrong state, and being out of sync is shown
+              on screen instead of looking exactly like being in sync.
+            </p>
+            <p>
+              The clock moved there too. Browsing back through a game now recomputes both
+              clocks over a prefix of the log, so a past position shows the times as they
+              stood at that move rather than leaving the live clocks running underneath a
+              board from ten minutes ago.
+            </p>
+            <p>
+              The phone layout is a layout rather than a squeezed desktop: the board keeps
+              the screen, and the move list and chat sit behind tabs. Tap-to-select and
+              drag run through one function, so a finger and a mouse cannot diverge.
+            </p>
           </div>
         </div>
 
@@ -880,7 +917,7 @@
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">4</text>
           </svg>
           <div class="phase-body">
-            <h3>Tutorial, rebuilt client-side</h3>
+            <h3>Tutorial, rebuilt client-side<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
             <p class="phase-meta">Deletes server code<span class="sep">|</span>Reuses the 2020 script</p>
             <p>
               The old tutorial was a separate Node process that logged in as a privileged bot
@@ -1178,37 +1215,37 @@ server              <i>verify · look up device · bind session to connection</i
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Reconnect never resubscribes</td>
                 <td>The socket reconnects but no <code>sub</code> is re-sent, so the board silently freezes.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Unplayable on touch devices</td>
                 <td>Mouse events only, despite a commit named "Responsive".</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Bow shots are invisible</td>
                 <td>A glide capture across the board renders exactly like a one-cell step.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>React correctness</td>
                 <td><code>useState</code> inside <code>.map()</code> in <code>CreateGameForm</code>; <code>navigate()</code> called during render in <code>ChallengeItem</code>; missing <code>key</code> in <code>Lobby</code>; <code>MatchItem</code> opens a subscription per listed match.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Move generation per render</td>
                 <td><code>Board.tsx</code> calls <code>enumerateLegalMoves</code> three times every render, plus a full history replay via <code>getPriorState</code>.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">3</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>History browsing lies</td>
                 <td><code>getPriorState</code> hardcodes <code>status: 'playing'</code>, so reviewing a finished game shows it as in progress.</td>
               </tr>
@@ -1236,16 +1273,6 @@ server              <i>verify · look up device · bind session to connection</i
           The decisions worth making before the phase that needs them. Phases&nbsp;0&ndash;2
           have shipped, so the next one due is the design pass.
         </p>
-
-        <h3>Before Phase 3</h3>
-        <ul>
-          <li>
-            <strong>Visual direction.</strong> The current blue/red on grey hexes is
-            serviceable but generic, and the pieces are a <code>&#9812;</code> glyph. Worth a
-            real identity pass before the client is rebuilt around it &mdash; this is the one
-            open question that blocks starting.
-          </li>
-        </ul>
 
         <h3>Before Phase 6</h3>
         <ul>
@@ -1278,6 +1305,15 @@ server              <i>verify · look up device · bind session to connection</i
           <li>
             <strong>Old data</strong> &mdash; everything starts fresh. No import from the 2020
             Postgres, which is why Phase&nbsp;2 has no migration path to write.
+          </li>
+          <li>
+            <strong>Visual direction</strong> &mdash; the two player colours are kept from the
+            original build, because they are the game's identity and nothing about them was
+            the problem. Everything around them changed: a three-tone board, since a hex grid
+            has three axes and colouring by them is both what hex chess has always done and
+            what lets the eye follow a ray; pieces as hexagonal tiles with the mark knocked
+            out of them; teal for interface chrome so a control can never read as a player;
+            and amber, which is neither player's colour, for a king under threat.
           </li>
         </ul>
       </section>
