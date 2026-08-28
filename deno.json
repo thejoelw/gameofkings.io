@@ -18,6 +18,8 @@
     "build:client": "cd client && npm run build",
     "perft": "deno run --allow-read engine/tools/perft_cli.ts",
     "goldens": "deno run --allow-read --allow-write engine/tools/gen_goldens.ts",
+    "ruleset:report": "deno run --allow-read --allow-write bot/tools/ruleset_report.ts",
+    "ruleset:compare": "deno run --allow-read bot/tools/compare_rulesets.ts",
     "smoke": "deno run --allow-net --allow-env --allow-read --allow-write server/tools/smoke.ts"
   },
   "fmt": {
