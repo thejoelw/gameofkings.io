@@ -6,6 +6,7 @@
  */
 
 import { DatabaseSync } from 'node:sqlite';
+import { dirname } from 'node:path';
 
 import { MIGRATIONS } from './migrations.ts';
 
@@ -18,6 +19,7 @@ export interface OpenOptions {
 }
 
 export function openDatabase({ path, verbose = false }: OpenOptions): Database {
+  ensureDirectory(path);
   const db = new DatabaseSync(path);
 
   // WAL lets a reader (Litestream, `sqlite3`, a backup) run while the server writes.
@@ -32,6 +34,27 @@ export function openDatabase({ path, verbose = false }: OpenOptions): Database {
 
   migrate(db, verbose);
   return db;
+}
+
+/**
+ * Make sure the directory holding the database exists.
+ *
+ * SQLite creates the database file but not the directory it lives in, and the error when
+ * that directory is missing is `unable to open database file` — which reads like a
+ * permissions problem and is not one. A first run should not need a `mkdir` first, and
+ * neither should a deploy to a fresh machine.
+ *
+ * Here rather than in `main.ts` so that everything opening a database gets it: the
+ * server, the smoke test, and whatever comes next.
+ */
+function ensureDirectory(path: string): void {
+  if (path === ':memory:' || path === '') return;
+
+  const dir = dirname(path);
+  // A bare filename has no directory to make, and `.` already exists by definition.
+  if (dir === '' || dir === '.') return;
+
+  Deno.mkdirSync(dir, { recursive: true });
 }
 
 /** Apply every migration the database has not seen. Returns the resulting version. */
