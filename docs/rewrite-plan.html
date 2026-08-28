@@ -475,6 +475,22 @@
     border-radius: 1px;
   }
 
+  /* A shipped phase ticks its own boxes. Outlined rather than filled, so the mark
+     reads the same against either theme's ground. */
+  .phase-done .deliv li { color: var(--ink); }
+  .phase-done .deliv li::before { border-color: var(--good); }
+  .phase-done .deliv li::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: calc(0.42em + 1.5px);
+    width: 5px;
+    height: 2.5px;
+    border-left: 1.5px solid var(--good);
+    border-bottom: 1.5px solid var(--good);
+    transform: rotate(-45deg);
+  }
+
   footer {
     border-top: 1px solid var(--rule);
     margin-top: 3.5rem;
@@ -514,7 +530,7 @@
       <span class="chip">Identity <b>Guest-first</b></span>
       <span class="chip">Bot <b>Heuristic &rarr; search</b></span>
       <span class="chip">Order <b>Engine before UI</b></span>
-      <span class="chip chip-done">Shipped <b>Phases 0 &amp; 1</b></span>
+      <span class="chip chip-done">Shipped <b>Phases 0&ndash;2</b></span>
     </div>
   </header>
 
@@ -754,14 +770,14 @@
         </div>
 
         <!-- PHASE 2 -->
-        <div class="phase">
+        <div class="phase phase-done">
           <svg class="phase-mark" viewBox="0 0 52 58" aria-hidden="true">
             <polygon points="26,2 49,15.5 49,42.5 26,56 3,42.5 3,15.5"></polygon>
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">2</text>
           </svg>
           <div class="phase-body">
-            <h3>Server, persistence, and the security fixes<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
-            <p class="phase-meta">Restart-safe state<span class="sep">|</span>Closes every auth hole</p>
+            <h3>Server, persistence, and the security fixes<span class="done-flag">done</span></h3>
+            <p class="phase-meta">128 tests<span class="sep">|</span>Restart-safe state<span class="sep">|</span>Every auth hole closed</p>
             <p>
               The 2023 server is a good skeleton with three fatal gaps: nothing is stored,
               identity is forgeable, and dispatchers trust the client's word about who is
@@ -782,6 +798,45 @@
               <li>Module instances evicted when idle &mdash; the current Map is an unbounded leak</li>
               <li>Server-authoritative clocks that survive restart, with lag grace</li>
             </ul>
+
+            <h4>What shipped</h4>
+            <p>
+              All six, and 70 new tests behind them. The design turned out simpler than the
+              plan above: <em>a match is its move log</em>, and the position, both clocks and
+              the result are computed from it rather than stored beside it. Subtracting the
+              downtime needed no code at all &mdash; a clock derived from move timestamps
+              already charges every second that passed without a move, whether the server was
+              running or not.
+            </p>
+            <p>
+              Moves are persisted as notation rather than cell indices, so the durable record
+              does not depend on one board ordering &mdash; the rule the rest of the project
+              already follows with coordinate keys, and the first real payoff from Phase 1's
+              notation work. It also means a stored game is legible in
+              <code>sqlite3</code>.
+            </p>
+            <p>
+              The actor fix is structural rather than a matter of discipline. No inbound
+              message has a field naming a user, objects are strict so supplying one is a
+              parse error rather than a silently ignored key, and every operation takes the
+              actor as its first argument. A test walks the whole message union and fails if
+              anyone ever adds one back.
+            </p>
+            <p>
+              Identity is a server nonce signed with Ed25519 through WebCrypto, so there is now
+              no cryptography in the repository at all &mdash; the vendored secp256k1 is gone.
+              Passwords are optional and guard only the ability to move a guest account to a
+              second device.
+            </p>
+            <p>
+              Two bugs the tests caught, both in code written the same afternoon. Restoring a
+              saved identity sliced the last 32 bytes off a PKCS#8 blob to recover the public
+              key; those bytes are the private <em>seed</em>, so the restored key signed
+              perfectly well as somebody nobody had ever seen &mdash; a returning player would
+              have silently become a new guest with no error anywhere. And binding a device key
+              on login used <code>on conflict do nothing</code>, so a browser that logged in
+              reverted to its throwaway guest account on the very next connection.
+            </p>
           </div>
         </div>
 
@@ -792,7 +847,7 @@
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">3</text>
           </svg>
           <div class="phase-body">
-            <h3>Client rebuild and the design pass</h3>
+            <h3>Client rebuild and the design pass<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
             <p class="phase-meta">Vite + React 19<span class="sep">|</span>Mobile becomes playable</p>
             <p>
               The single most important change is not cosmetic. Right now a legal bow shot and
@@ -1087,37 +1142,37 @@ server              <i>verify · look up device · bind session to connection</i
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Identity is replayable</td>
                 <td>Self-signed public key with no server nonce. Capture the identify packet, become that user.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Dispatchers trust the payload</td>
                 <td><code>extendChallenge</code> and <code>retractChallenge</code> never check ownership against the connection; <code>acceptChallenge</code> records a client-supplied <code>acceptorId</code> while seating the connection's real user.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>All state is ephemeral</td>
                 <td>Module instances live in a <code>Map</code> that never evicts (an unbounded leak) and never persists &mdash; while <code>index.ts</code> deliberately restarts the process every 4.7 days, wiping ratings and live games.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>Player chat never worked</td>
                 <td>The <code>chat</code> dispatcher accepts messages only from the tutorial bot, though chat is stored in match state and rendered in the UI.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>HTTPS silently serves plaintext</td>
                 <td><code>server/index.ts</code> reads <code>HTTPS_PORT</code>, <code>TLS_KEY_FILE</code> and <code>TLS_CERT_FILE</code>, then passes none of them &mdash; <code>port</code>, <code>key</code> and <code>cert</code> are all commented out of the <code>Deno.serve</code> calls. <code>USE_HTTPS=1</code> serves HTTP on the default port.</td>
               </tr>
               <tr>
                 <td><span class="tag tag-phase">2</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-done">closed</span></td>
                 <td>No rate limiting</td>
                 <td>Any connection can flood moves, challenges, or chat.</td>
               </tr>
@@ -1165,9 +1220,9 @@ server              <i>verify · look up device · bind session to connection</i
               </tr>
               <tr>
                 <td><span class="tag tag-keep">note</span></td>
-                <td><span class="tag tag-open">open</span></td>
+                <td><span class="tag tag-open">kept</span></td>
                 <td>Stakes multiply Glicko results</td>
-                <td>A match with <code>stakes: 4</code> feeds the same result into Glicko four times to amplify the rating swing. Works, but it isn't what Glicko means. Left as-is unless you want it revisited.</td>
+                <td>A match with <code>stakes: 4</code> feeds the same result into Glicko four times to amplify the rating swing. Repeating an observation shrinks the deviation as though the games were independent, when they were one game &mdash; so it is a deviation from Glicko-2, not a refinement of it. Carried forward deliberately in Phase 2 and written down at the top of <code>server/rating.ts</code>, so whoever revisits it knows what they are changing.</td>
               </tr>
             </tbody>
           </table>
@@ -1177,25 +1232,53 @@ server              <i>verify · look up device · bind session to connection</i
       <!-- ================= DEFERRED ================= -->
       <section id="deferred">
         <h2>Still open</h2>
-        <p>None of these block starting Phase 1 &mdash; they're the decisions worth making before the phase that needs them.</p>
-
-        <h3>Before Phase 1</h3>
-        <ul>
-          <li><strong>Draw rules.</strong> Add threefold repetition and some move limit? A hex board with spawns can grind, and right now the only draw is by mutual pass.</li>
-          <li><strong>Multi-king semantics.</strong> Confirmed that in diarchy and triarchy you only lose when your <em>last</em> king falls, and losing one is a legal risk to accept. Intended, or should each king be individually protected?</li>
-          <li><strong>Any rules you always meant to change.</strong> Now is the moment &mdash; the perft goldens freeze the rules once they're generated.</li>
-        </ul>
+        <p>
+          The decisions worth making before the phase that needs them. Phases&nbsp;0&ndash;2
+          have shipped, so the next one due is the design pass.
+        </p>
 
         <h3>Before Phase 3</h3>
         <ul>
-          <li><strong>Visual direction.</strong> The current blue/red on grey hexes is serviceable but generic. Worth a real identity pass, especially the pieces.</li>
-          <li><strong>Domain and hosting budget.</strong> Is <code>gameofkings.io</code> still registered, and which VPS?</li>
+          <li>
+            <strong>Visual direction.</strong> The current blue/red on grey hexes is
+            serviceable but generic, and the pieces are a <code>&#9812;</code> glyph. Worth a
+            real identity pass before the client is rebuilt around it &mdash; this is the one
+            open question that blocks starting.
+          </li>
         </ul>
 
         <h3>Before Phase 6</h3>
         <ul>
-          <li><strong>Migrating old data.</strong> Is there a surviving Postgres dump from the 2020 deployment with real ratings and games worth importing, or does everything start fresh?</li>
-          <li><strong>Public or quiet relaunch.</strong> Determines how much the empty-lobby problem needs solving up front.</li>
+          <li>
+            <strong>Public or quiet relaunch.</strong> Determines how much the empty-lobby
+            problem needs solving up front.
+          </li>
+          <li>
+            <strong>Object storage for Litestream.</strong>
+            <code>ops/litestream.yml</code> still has placeholder bucket and endpoint values.
+            Backups are not real until a restore has been run into a scratch path.
+          </li>
+        </ul>
+
+        <h3>Decided</h3>
+        <ul class="deliv">
+          <li>
+            <strong>Draw rules</strong> &mdash; threefold repetition added, keyed on placement,
+            side to move and <em>both</em> spawn counts. Shipped in Phase&nbsp;1.
+          </li>
+          <li>
+            <strong>Multi-king semantics</strong> &mdash; only your last king is protected;
+            losing one of several is a risk you are allowed to take. It is also what makes the
+            cheap legality test correct, and where most of the engine's speedup came from.
+          </li>
+          <li>
+            <strong>Hosting</strong> &mdash; the existing Hetzner box, alongside Caddy and
+            scaffold.io. SQLite on local disk, Litestream to object storage.
+          </li>
+          <li>
+            <strong>Old data</strong> &mdash; everything starts fresh. No import from the 2020
+            Postgres, which is why Phase&nbsp;2 has no migration path to write.
+          </li>
         </ul>
       </section>
 
