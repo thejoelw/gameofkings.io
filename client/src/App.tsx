@@ -9,8 +9,9 @@ import { type LobbyState, reduceLobby } from '@gok/shared';
 import { ConnectionProvider, useChannel, useConnection } from './net/context.tsx';
 import { Lobby, SelfBadge } from './routes/Lobby.tsx';
 import { MatchView } from './routes/MatchView.tsx';
+import { Tutorial } from './routes/Tutorial.tsx';
 import { matchHref, navigate, useRoute } from './routes/router.ts';
-import { ConnectionBadge, ThemeToggle, Wordmark } from './ui/Chrome.tsx';
+import { ConnectionBadge, LearnLink, ThemeToggle, Wordmark } from './ui/Chrome.tsx';
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ function Shell() {
     <div className='flex h-full flex-col bg-ground text-ink'>
       <header className='flex shrink-0 items-center gap-3 border-b border-rule bg-surface px-3 py-2'>
         <Wordmark />
+        <LearnLink />
         <ConnectionBadge status={status} />
         <div className='ml-auto flex items-center gap-2'>
           <SelfBadge />
@@ -35,8 +37,18 @@ function Shell() {
         </div>
       </header>
 
-      <main className='min-h-0 flex-1 overflow-y-auto lg:overflow-hidden'>
-        {route.name === 'match' ? <MatchView id={route.id} /> : <Lobby />}
+      {
+        /* The lobby is a document and scrolls; the board screens manage their own panes
+          and must not. */
+      }
+      <main
+        className={`min-h-0 flex-1 ${
+          route.name === 'lobby' ? 'overflow-y-auto' : 'overflow-hidden'
+        }`}
+      >
+        {route.name === 'match' && <MatchView id={route.id} />}
+        {route.name === 'learn' && <Tutorial />}
+        {route.name === 'lobby' && <Lobby />}
       </main>
 
       <StartedMatchWatcher />

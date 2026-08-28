@@ -62,6 +62,8 @@ export interface BoardProps {
   interactive: boolean;
   lastMove?: Move;
   threatened?: readonly number[];
+  /** Cells to ring, for the tutorial's hints. */
+  hint?: readonly number[];
   onSelect(selection: Selection): void;
   onPlay(move: Move): void;
 }
@@ -76,6 +78,7 @@ export function Board({
   interactive,
   lastMove,
   threatened = [],
+  hint = [],
   onSelect,
   onPlay,
 }: BoardProps) {
@@ -263,6 +266,19 @@ export function Board({
             from={selection?.kind === 'piece' ? selection.cell : -1}
             player={toMove}
             emphasised={emphasis === shot.direction}
+          />
+        ))}
+
+        {hint.map((cell) => (
+          <path
+            key={`hint-${cell}`}
+            d={HEX_PATH}
+            transform={`translate(${board.xy[cell * 2]} ${
+              board.xy[cell * 2 + 1]
+            }) scale(0.9)`}
+            className='threat-ring fill-none stroke-accent'
+            strokeWidth={0.1}
+            pointerEvents='none'
           />
         ))}
 

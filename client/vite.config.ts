@@ -17,6 +17,7 @@ export default defineConfig({
       // changing them and playing against them.
       '@gok/engine': fromRoot('../engine/mod.ts'),
       '@gok/shared': fromRoot('../shared/mod.ts'),
+      '@gok/tutorial': fromRoot('../tutorial/mod.ts'),
       // `shared/` is a Deno workspace member and sits outside this package, so Node
       // resolution from inside it never reaches `client/node_modules`. The engine needs
       // no such bridge; it is the one package with no dependencies at all.

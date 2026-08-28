@@ -11,9 +11,11 @@ import { useEffect, useState } from 'react';
 
 export type Route =
   | { readonly name: 'lobby' }
+  | { readonly name: 'learn' }
   | { readonly name: 'match'; readonly id: string };
 
 export function parseRoute(hash: string): Route {
+  if (hash === '#/learn') return { name: 'learn' };
   const match = /^#\/m\/([0-9a-z]{4,40})$/.exec(hash);
   return match ? { name: 'match', id: match[1] } : { name: 'lobby' };
 }
@@ -31,6 +33,7 @@ export function useRoute(): Route {
 }
 
 export const matchHref = (id: string): string => `#/m/${id}`;
+export const LEARN_HREF = '#/learn';
 
 export function navigate(hash: string): void {
   globalThis.location.hash = hash;

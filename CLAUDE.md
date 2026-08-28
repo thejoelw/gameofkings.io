@@ -25,6 +25,10 @@ what a legal move is, and `docs/rewrite-plan.html` for where the work is going.
 - **The actor comes from the connection.** No inbound message has a field naming a user,
   and `shared/protocol.ts` uses strict objects so supplying one is a parse error. Every
   operation on `GameServer` takes the actor as its first argument.
+- **The tutorial is data, run locally.** `tutorial/` is a workspace member rather than
+  part of `client/` so its script is covered by tests: every task must be satisfiable by a
+  move the engine actually offers. A tutorial that has quietly broken is worse than none,
+  which is what the 2023 build shipped.
 
 ## Commands
 

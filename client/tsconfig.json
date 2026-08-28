@@ -29,6 +29,9 @@
       ],
       "zod": [
         "./node_modules/zod"
+      ],
+      "@gok/tutorial": [
+        "../tutorial/mod.ts"
       ]
     }
   },
@@ -36,7 +39,8 @@
     "src",
     "vite.config.ts",
     "../engine",
-    "../shared"
+    "../shared",
+    "../tutorial"
   ],
   "exclude": [
     "../engine/**/*.test.ts",
@@ -45,6 +49,7 @@
     "../engine/testing/**",
     "../engine/perft.ts",
     "../engine/perft_fast.ts",
-    "../shared/**/*.test.ts"
+    "../shared/**/*.test.ts",
+    "../tutorial/**/*.test.ts"
   ]
 }

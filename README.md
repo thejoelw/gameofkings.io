@@ -14,10 +14,10 @@ anything it reaches — including pawns, which are otherwise immune to other paw
 
 ## Status
 
-Phase 3 of 6 complete. The rules engine is pinned by a perft suite generated from the 2023
-build, the server persists everything and survives a restart mid-game, and the client is
-rebuilt: the bow is drawn on the board, the game is playable with a finger, and browsing
-back through a game shows what was actually true at that move. The tutorial is next.
+Phase 4 of 6 complete. The rules engine is pinned by a perft suite generated from the 2023
+build, the server persists everything and survives a restart mid-game, the client draws
+the bow on the board and plays with a finger, and there is a tutorial that runs entirely
+in the browser against the same engine. The bot is next.
 
 | Phase |                                |          |
 | ----- | ------------------------------ | -------- |
@@ -25,8 +25,8 @@ back through a game shows what was actually true at that move. The tutorial is n
 | 1     | Engine core, pinned by perft   | **done** |
 | 2     | Server, persistence, auth      | **done** |
 | 3     | Client rebuild and design pass | **done** |
-| 4     | Tutorial                       | next     |
-| 5     | Bot                            |          |
+| 4     | Tutorial                       | **done** |
+| 5     | Bot                            | next     |
 | 6     | Ship                           |          |
 
 The engine reproduces 108 golden perft cases — 16.5M nodes — from the 2023 implementation
@@ -34,7 +34,8 @@ exactly, between 62x and 618x faster, and adds move notation, threefold repetiti
 working resignation, none of which existed before. The server stores a match as its move
 log and derives everything else from it, so both clocks and the position come back exactly
 after a restart. The client replays that same log through the same engine, so the two
-cannot disagree about what is on the board.
+cannot disagree about what is on the board — and so does the tutorial, which needs no
+server at all and works with the network switched off.
 
 ## Getting started
 
@@ -52,6 +53,7 @@ migrates it at every boot; set `GOK_DB` to put it elsewhere.
 ## Layout
 
     engine/     rules, geometry, movegen — zero dependencies, zero I/O
+    tutorial/   the teaching script, and the interpreter that runs it
     bot/        evaluation and search (phase 5)
     shared/     wire schemas, reducers, clocks, and the protocol client
     server/     Deno: WebSocket hub, SQLite store, auth

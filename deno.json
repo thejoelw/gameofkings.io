@@ -3,12 +3,13 @@
     "./engine",
     "./shared",
     "./server",
-    "./bot"
+    "./bot",
+    "./tutorial"
   ],
   "tasks": {
     "test": "deno test --allow-read --allow-write",
     "test:watch": "deno test --allow-read --allow-write --watch",
-    "check": "deno check engine/ shared/ server/ bot/",
+    "check": "deno check engine/ shared/ server/ bot/ tutorial/",
     "fmt": "deno fmt",
     "lint": "deno lint",
     "ok": "deno fmt --check && deno lint && deno task check && deno task test",

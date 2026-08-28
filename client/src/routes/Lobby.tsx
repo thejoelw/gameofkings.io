@@ -14,7 +14,7 @@ import { type LobbyState, reduceLobby } from '@gok/shared';
 
 import { useChannel, useConnection } from '../net/context.tsx';
 import { UserName, useUser } from '../net/useUser.tsx';
-import { matchHref } from './router.ts';
+import { LEARN_HREF, matchHref } from './router.ts';
 import { AccountDialog } from './Account.tsx';
 import { Button, Empty, Field, Panel, Select } from '../ui/primitives.tsx';
 import { ConnectionBadge } from '../ui/Chrome.tsx';
@@ -33,6 +33,7 @@ export function Lobby() {
   return (
     <div className='mx-auto grid w-full max-w-5xl gap-4 p-4 lg:grid-cols-[1fr_20rem]'>
       <div className='flex flex-col gap-4'>
+        <FirstTime />
         <NewGame />
         <Panel
           title='Open challenges'
@@ -85,6 +86,32 @@ export function Lobby() {
           )}
       </Panel>
     </div>
+  );
+}
+
+/**
+ * The way in for someone who has never seen the game.
+ *
+ * It sits above the challenge form on purpose: the rules take thirty seconds to learn and
+ * one of them — the bow — is not like anything in another board game, so sending a new
+ * player straight into a rated match against a stranger is not doing them a favour.
+ */
+function FirstTime() {
+  return (
+    <a
+      href={LEARN_HREF}
+      className='flex items-center gap-3 rounded-lg border border-accent bg-accent-soft
+        px-4 py-3 text-sm transition-colors hover:brightness-105'
+    >
+      <span className='flex-1'>
+        <strong className='font-semibold text-accent'>New here?</strong>{' '}
+        <span className='text-ink-2'>
+          Two pieces, one board, and a bow that shoots one of your own pawns across it.
+          Five minutes, against nobody.
+        </span>
+      </span>
+      <span className='shrink-0 font-mono text-xs text-accent'>How to play &rarr;</span>
+    </a>
   );
 }
 

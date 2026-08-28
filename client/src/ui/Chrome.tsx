@@ -93,6 +93,18 @@ export function ConnectionBadge(
   );
 }
 
+/** A standing link to the tutorial. The 2020 one was reachable only by URL. */
+export function LearnLink() {
+  return (
+    <a
+      href='#/learn'
+      className='rounded-md px-2 py-1 text-sm text-ink-2 hover:bg-raised hover:text-ink'
+    >
+      How to play
+    </a>
+  );
+}
+
 export function Wordmark() {
   return (
     <a
