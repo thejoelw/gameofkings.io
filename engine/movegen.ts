@@ -67,13 +67,45 @@ export class MoveList {
 }
 
 /**
- * Whether the piece at `from` can fire a bow in direction `dir` (RULES.md §4).
+ * EXPERIMENT BRANCH — do not merge to main. Driven by `bot/tools/bow_variant_run.ts`.
  *
- * Requires friendly pieces at `(dir+2)%6` and `(dir+4)%6`, and an on-board *empty* cell
- * at `(dir+3)%6` — the cell directly behind the glider.
+ * What may stand in the cell behind a glider (RULES.md §4).
+ *
+ * The clause is doing more than it looks. `X`'s behind-cell `Y` sits inside the *same*
+ * pair of flanks that `X` fires from — the identity `D(k) + D(k+2) = D(k+1)` puts
+ * `Y + D(e+2)` and `Y + D(e+4)` on exactly `X`'s two flank cells, for `e = d + 3`. So a
+ * piece at `Y` is a glider aimed the other way down the same barrel, and `{X, Y, flankA,
+ * flankB}` is precisely the rhombus §4 calls out as *not* a bow. Requiring `Y` empty and
+ * excluding the diamond are one rule stated twice.
+ *
+ *   'empty'     the shipped rule: exactly one of the two barrel cells is loaded, and
+ *               which one fixes the direction.
+ *   'friendly'  a diamond is a bow, firing either way. Your own pieces no longer jam
+ *               you, bows pack tighter, and parallel loaded bows an offset row apart
+ *               become buildable.
+ *   'enemy'     an enemy behind you is fine, a friend is not. Keeps self-interference,
+ *               removes the opponent's ability to jam a bow by stepping behind it.
+ *   'any'       the clause deleted.
+ *
+ * The on-board requirement is held fixed in all four. Edge behaviour is a separate knob
+ * and moving two at once would make the comparison unreadable.
  */
+export type BowBehindRule = 'empty' | 'friendly' | 'enemy' | 'any';
+
+let bowBehindRule: BowBehindRule = 'empty';
+
+export const setBowBehindRule = (rule: BowBehindRule): void => {
+  bowBehindRule = rule;
+};
+
+export const getBowBehindRule = (): BowBehindRule => bowBehindRule;
+
 /**
- * Whether a bow is live for `player` firing from `from` in direction `dir` (§4).
+ * Whether a bow is live for `player` firing from `from` in direction `dir` (RULES.md §4).
+ *
+ * Requires friendly pieces at `(dir+2)%6` and `(dir+4)%6`, and an on-board cell at
+ * `(dir+3)%6` — directly behind the glider — whose occupant satisfies `BowBehindRule`.
+ * On main that rule is always `'empty'`, which is the shipped condition.
  *
  * Exported because an interface has to be able to say *why* a move is legal, not just
  * that it is — see `analysis.ts`. It stays the only place the condition is decided.
@@ -92,7 +124,13 @@ export function hasBow(
   if (a === 0 || ownerOf(a) !== player) return false;
 
   const behind = board.neighborOf(from, (dir + 3) % 6);
-  if (behind === OFF_BOARD || cells[behind] !== 0) return false;
+  if (behind === OFF_BOARD) return false;
+  const back = cells[behind];
+  if (back !== 0) {
+    if (bowBehindRule === 'empty') return false;
+    if (bowBehindRule === 'friendly' && ownerOf(back) !== player) return false;
+    if (bowBehindRule === 'enemy' && ownerOf(back) === player) return false;
+  }
 
   const flankB = board.neighborOf(from, (dir + 4) % 6);
   if (flankB === OFF_BOARD) return false;
@@ -100,6 +138,50 @@ export function hasBow(
   if (b === 0 || ownerOf(b) !== player) return false;
 
   return true;
+}
+
+/**
+ * EXPERIMENT BRANCH — do not merge to main. Driven by `bot/tools/pawn_probe.ts`.
+ *
+ * When a pawn may capture a pawn by stepping (RULES.md §3).
+ *
+ *   'restricted'  the shipped rule: never.
+ *   'free'        the exception deleted. Everything captures everything.
+ *   'supported'   only with a friendly piece adjacent to the capturing pawn, which
+ *                 makes "defended" a thing a player can arrange.
+ *
+ * The glide exemption in §4 is untouched: a gliding pawn already takes a pawn under
+ * every setting, which is why this is routed through one predicate that both the step
+ * branch and the bow branch consult. Emitting from whichever branch the other refused
+ * keeps the move appearing exactly once (§4.1).
+ */
+export type PawnCaptureRule = 'restricted' | 'free' | 'supported';
+
+let pawnCaptureRule: PawnCaptureRule = 'restricted';
+
+export const setPawnCaptureRule = (rule: PawnCaptureRule): void => {
+  pawnCaptureRule = rule;
+};
+
+/** Whether the *step* branch may emit `from` x `to`. Read before the move is made. */
+function stepCaptureAllowed(
+  pos: FastPosition,
+  from: number,
+  to: number,
+  me: PlayerIndex,
+): boolean {
+  const { board, cells } = pos;
+  if (!isPawn(cells[from]) || !isPawn(cells[to])) return true;
+  if (pawnCaptureRule === 'free') return true;
+  if (pawnCaptureRule === 'restricted') return false;
+
+  for (let dir = 0; dir < DIRECTION_COUNT; dir++) {
+    const n = board.neighborOf(from, dir);
+    if (n === OFF_BOARD) continue;
+    const c = cells[n];
+    if (c !== 0 && ownerOf(c) === me) return true;
+  }
+  return false;
 }
 
 /** All pseudo-legal moves for the player to move, written into `out`. */
@@ -117,7 +199,6 @@ export function generatePseudoMoves(pos: FastPosition, out: MoveList): void {
     if (piece === 0 || ownerOf(piece) !== me) continue;
 
     const fromIsKing = isKing(piece);
-    const fromIsPawn = !fromIsKing;
 
     for (let dir = 0; dir < DIRECTION_COUNT; dir++) {
       const to = board.neighborOf(from, dir);
@@ -131,7 +212,7 @@ export function generatePseudoMoves(pos: FastPosition, out: MoveList): void {
         if (fromIsKing && canSpawn) out.push(packMove(MOVE_SPAWN, from, to));
       } else if (ownerOf(target) !== me) {
         // A pawn may not capture a pawn (§3). Everything else may capture anything.
-        if (!(fromIsPawn && isPawn(target))) {
+        if (stepCaptureAllowed(pos, from, to, me)) {
           out.push(packMove(MOVE_STEP, from, to));
         }
       }
@@ -145,7 +226,9 @@ export function generatePseudoMoves(pos: FastPosition, out: MoveList): void {
         // The step branch above already emitted this move — except in the single case
         // it is required to refuse: a pawn taking a pawn. The glide is exempt from that
         // restriction (§4), so it is emitted here, exactly once (§4.1).
-        if (ownerOf(target) !== me && fromIsPawn && isPawn(target)) {
+        // Emitted here only when the step branch refused it, so the move still appears
+        // exactly once whatever the pawn rule is (§4.1).
+        if (ownerOf(target) !== me && !stepCaptureAllowed(pos, from, to, me)) {
           out.push(packMove(MOVE_STEP, from, to));
         }
         continue;

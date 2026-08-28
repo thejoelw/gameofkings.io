@@ -1,0 +1,94 @@
+{
+  "label": "any",
+  "generatedAt": "2026-08-28T18:00:17.938Z",
+  "config": {
+    "label": "any",
+    "formation": "monarchy",
+    "radius": 4,
+    "spawnsAvailable": 12,
+    "openings": 50,
+    "openingPlies": 6,
+    "maxPlies": 400,
+    "healthNodes": 16000,
+    "ladder": [
+      1000,
+      2000,
+      4000
+    ],
+    "positions": 3000,
+    "sampleFrom": 8,
+    "sampleStride": 10,
+    "insight": {
+      "minDepth": 2,
+      "maxDepth": 7,
+      "tolerance": 50,
+      "insightDepth": 4,
+      "insightSwing": 25,
+      "clamp": 2000,
+      "nodeCap": 4000000
+    },
+    "seed": 24301
+  },
+  "boardCells": 61,
+  "health": {
+    "games": 50,
+    "decisiveRate": 0.54,
+    "drawRate": 0.24,
+    "repetitionRate": 0.08,
+    "unfinishedRate": 0.14,
+    "firstPlayerScore": 0.37,
+    "meanPlies": 225.76,
+    "medianPlies": 206
+  },
+  "guardrails": {
+    "positions": 1112,
+    "meanBranching": 19.953237410071942,
+    "maxBranching": 50,
+    "captureFraction": 0.011222282314764737,
+    "glideFraction": 0.14620515594014782,
+    "meanBows": 3.6079136690647484,
+    "bowLiveRate": 0.6474820143884892
+  },
+  "ladder": [
+    {
+      "base": 1000,
+      "games": 100,
+      "score": 0.605,
+      "draws": 63,
+      "elo": 74.06331161040345,
+      "margin": 40.87356239924374
+    },
+    {
+      "base": 2000,
+      "games": 100,
+      "score": 0.695,
+      "draws": 41,
+      "elo": 143.07398609733116,
+      "margin": 53.4140624297986
+    },
+    {
+      "base": 4000,
+      "games": 100,
+      "score": 0.615,
+      "draws": 35,
+      "elo": 81.36575450676644,
+      "margin": 55.8393650568241
+    }
+  ],
+  "eloPerDoubling": 99.50101740483369,
+  "insight": {
+    "positions": 1105,
+    "insightRate": 0.2,
+    "cliffRate": 0.07239819004524888,
+    "meanSettleDepth": 5.073303167420814,
+    "meanRamp": 3.18552036199095,
+    "medianSwing": 58,
+    "meanBranching": 20.073303167420814,
+    "swingP50": 3,
+    "swingP75": 23,
+    "swingP90": 83,
+    "changedRate": 0.7936651583710407,
+    "changedRamp": 3.354618015963512
+  },
+  "elapsedMs": 2313623.507084
+}

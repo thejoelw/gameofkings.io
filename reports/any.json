@@ -1,0 +1,94 @@
+{
+  "label": "any",
+  "generatedAt": "2026-08-28T15:46:13.772Z",
+  "config": {
+    "label": "any",
+    "formation": "monarchy",
+    "radius": 4,
+    "spawnsAvailable": 12,
+    "openings": 30,
+    "openingPlies": 6,
+    "maxPlies": 400,
+    "healthNodes": 16000,
+    "ladder": [
+      1000,
+      2000,
+      4000
+    ],
+    "positions": 120,
+    "sampleFrom": 8,
+    "sampleStride": 12,
+    "insight": {
+      "minDepth": 2,
+      "maxDepth": 7,
+      "tolerance": 50,
+      "insightDepth": 4,
+      "insightSwing": 25,
+      "clamp": 2000,
+      "nodeCap": 4000000
+    },
+    "seed": 24301
+  },
+  "boardCells": 61,
+  "health": {
+    "games": 30,
+    "decisiveRate": 0.7333333333333333,
+    "drawRate": 0.1,
+    "repetitionRate": 0.1,
+    "unfinishedRate": 0.06666666666666667,
+    "firstPlayerScore": 0.3,
+    "meanPlies": 229.36666666666667,
+    "medianPlies": 232
+  },
+  "guardrails": {
+    "positions": 567,
+    "meanBranching": 20.052910052910054,
+    "maxBranching": 47,
+    "captureFraction": 0.010466138962181178,
+    "glideFraction": 0.15628847845206684,
+    "meanBows": 3.634920634920635,
+    "bowLiveRate": 0.6578483245149912
+  },
+  "ladder": [
+    {
+      "base": 1000,
+      "games": 60,
+      "score": 0.6,
+      "draws": 38,
+      "elo": 70.43650362227247,
+      "margin": 52.781963408278145
+    },
+    {
+      "base": 2000,
+      "games": 60,
+      "score": 0.7416666666666667,
+      "draws": 23,
+      "elo": 183.21132512425606,
+      "margin": 71.59555282185524
+    },
+    {
+      "base": 4000,
+      "games": 60,
+      "score": 0.6166666666666667,
+      "draws": 22,
+      "elo": 82.58955521976088,
+      "margin": 71.33701289581411
+    }
+  ],
+  "eloPerDoubling": 112.07912798876315,
+  "insight": {
+    "positions": 114,
+    "insightRate": 0.14035087719298245,
+    "cliffRate": 0.125,
+    "meanSettleDepth": 5.140350877192983,
+    "meanRamp": 2.375,
+    "medianSwing": 80,
+    "meanBranching": 20.596491228070175,
+    "swingP50": 2,
+    "swingP75": 17,
+    "swingP90": 72,
+    "changedRate": 0.8508771929824561,
+    "changedRamp": 3.051546391752577
+  },
+  "elapsedMs": 557410.265167
+}

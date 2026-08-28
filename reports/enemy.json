@@ -1,0 +1,94 @@
+{
+  "label": "enemy",
+  "generatedAt": "2026-08-28T15:48:38.519Z",
+  "config": {
+    "label": "enemy",
+    "formation": "monarchy",
+    "radius": 4,
+    "spawnsAvailable": 12,
+    "openings": 30,
+    "openingPlies": 6,
+    "maxPlies": 400,
+    "healthNodes": 16000,
+    "ladder": [
+      1000,
+      2000,
+      4000
+    ],
+    "positions": 120,
+    "sampleFrom": 8,
+    "sampleStride": 12,
+    "insight": {
+      "minDepth": 2,
+      "maxDepth": 7,
+      "tolerance": 50,
+      "insightDepth": 4,
+      "insightSwing": 25,
+      "clamp": 2000,
+      "nodeCap": 4000000
+    },
+    "seed": 24301
+  },
+  "boardCells": 61,
+  "health": {
+    "games": 30,
+    "decisiveRate": 0.6666666666666666,
+    "drawRate": 0.1,
+    "repetitionRate": 0.03333333333333333,
+    "unfinishedRate": 0.2,
+    "firstPlayerScore": 0.4666666666666667,
+    "meanPlies": 237.43333333333334,
+    "medianPlies": 227
+  },
+  "guardrails": {
+    "positions": 586,
+    "meanBranching": 20.296928327645052,
+    "maxBranching": 64,
+    "captureFraction": 0.010677652597948546,
+    "glideFraction": 0.08180595258113335,
+    "meanBows": 2.0426621160409555,
+    "bowLiveRate": 0.5631399317406144
+  },
+  "ladder": [
+    {
+      "base": 1000,
+      "games": 60,
+      "score": 0.5916666666666667,
+      "draws": 43,
+      "elo": 64.42490747622466,
+      "margin": 45.84384456072855
+    },
+    {
+      "base": 2000,
+      "games": 60,
+      "score": 0.7083333333333334,
+      "draws": 31,
+      "elo": 154.1403525456069,
+      "margin": 59.70436419968602
+    },
+    {
+      "base": 4000,
+      "games": 60,
+      "score": 0.6166666666666667,
+      "draws": 34,
+      "elo": 82.58955521976088,
+      "margin": 57.71294655836989
+    }
+  ],
+  "eloPerDoubling": 100.38493841386416,
+  "insight": {
+    "positions": 118,
+    "insightRate": 0.22033898305084745,
+    "cliffRate": 0.038461538461538464,
+    "meanSettleDepth": 4.9491525423728815,
+    "meanRamp": 3.3076923076923075,
+    "medianSwing": 72,
+    "meanBranching": 20.338983050847457,
+    "swingP50": 1,
+    "swingP75": 25,
+    "swingP90": 87,
+    "changedRate": 0.7711864406779662,
+    "changedRamp": 3.4725274725274726
+  },
+  "elapsedMs": 702152.2928330001
+}
