@@ -533,7 +533,7 @@
       <span class="chip">Identity <b>Guest-first</b></span>
       <span class="chip">Bot <b>Heuristic &rarr; search</b></span>
       <span class="chip">Order <b>Engine before UI</b></span>
-      <span class="chip chip-done">Shipped <b>Phases 0&ndash;4</b></span>
+      <span class="chip chip-done">Shipped <b>Phases 0&ndash;5</b></span>
     </div>
   </header>
 
@@ -976,9 +976,12 @@
               strand themselves.
             </p>
             <p>
-              One deliverable is deferred rather than done: the tutorial ends by pointing at
-              the lobby, not at a game against the bot, because there is not one yet. That
-              link moves in Phase&nbsp;5.
+              The last deliverable landed with Phase&nbsp;5: the tutorial now ends by
+              offering a game against the bot rather than pointing at a lobby that may
+              well be empty. Playing it through in a browser also turned up a smaller
+              thing worth fixing — a solved task left its nudge and its hint rings on
+              screen, because both were only ever cleared by the <em>next</em> task
+              starting, and the last task has no next one.
             </p>
           </div>
         </div>
@@ -990,7 +993,7 @@
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">5</text>
           </svg>
           <div class="phase-body">
-            <h3>The bot<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
+            <h3>The bot<span class="done-flag">done</span></h3>
             <p class="phase-meta">Heuristic now<span class="sep">|</span>Runs in a Web Worker</p>
             <p>
               Client-side in a Worker: free to scale, works with the site under load, and the
@@ -1014,6 +1017,78 @@
               search over captures so it stops hanging pieces at the horizon. Difficulty is a
               time budget plus a little evaluation noise at the lower tiers.
             </p>
+
+            <h4>What shipped</h4>
+            <p>
+              All of it, in <code>bot/</code>, depending on <code>@gok/engine</code> and
+              nothing else &mdash; a workspace member for the same reason the tutorial is
+              one. The interesting claims about a bot are testable claims, and they are only
+              tested if the code lives somewhere <code>deno test</code> can reach.
+            </p>
+            <p>
+              The evaluation is pinned by its own symmetry. A hex board has none of a
+              chessboard's asymmetries &mdash; no pawn direction, no back rank &mdash; so a
+              position with the colours swapped and the board turned 180 degrees <em>is</em>
+              the same position and must be worth exactly the same. Run over random play in
+              every formation, that one property catches the whole family of bugs where a
+              term is computed for one player and added to the other's total, which is
+              otherwise nearly invisible: the bot plays plausible moves and is simply worse
+              as one of the two seats.
+            </p>
+            <p>
+              The search needed one addition to the engine. King safety wants the
+              <em>number</em> of attackers on a cell, and <code>isAttackedBy</code> stops at
+              the first one because that is all legality ever needs. <code>attackersOf</code>
+              is a second traversal rather than a refactor of both onto a shared callback:
+              that function is the innermost loop of move generation, and paying there to
+              save duplication in one of the coldest places would be the wrong trade. A
+              property test pins the two together instead, the same way <code>describeBow</code>
+              is pinned to the generator.
+            </p>
+            <p>
+              Two rules the search has to be told rather than left to infer. An empty move
+              list <em>is</em> checkmate (&sect;6), so there is no separate mate detector to
+              keep in step. And two passes in a row are a draw (&sect;8) &mdash; without that,
+              passing looks free and the bot shuffles its way to a drawn game it was
+              winning. Repetition is scored as a draw on the first recurrence rather than the
+              third the rules require, which is the standard trade and cuts both ways: it
+              stops the bot repeating when it is ahead, and makes it repeat deliberately when
+              it is behind.
+            </p>
+            <p>
+              Difficulty is a budget and some noise, and nothing else. Nothing weakens the
+              bot by feeding it wrong rules or making it skip moves at random, both of which
+              produce an opponent nobody can learn anything from. The noise is derived from
+              the position's own hash, so the same position is always worth the same inside
+              one search &mdash; noise that varied per visit would make the table disagree
+              with the tree it came from and show up as a bot that changes its mind for no
+              reason.
+            </p>
+            <p>
+              It plays at <code>#/play</code>: a game in the browser, no server, no account,
+              no clock, with take-back, a browsable log and difficulty changeable mid-game.
+              The worker is handed a variant and a move log rather than a position, the same
+              rule the server plays by, so it cannot end up holding a board that has drifted
+              from the one on screen. Measured in the browser: the bot mates a random mover
+              from either seat, and a 3.5-second search leaves the main thread's longest
+              frame gap at 15&nbsp;ms &mdash; which is the entire point of the worker, and
+              now a number rather than a claim.
+            </p>
+            <p>
+              Playing it also found a real race in the board, which is why it is worth
+              playing things rather than only testing them. A tap fires
+              <code>pointerdown</code> and <code>pointerup</code> on the same cell and both
+              handlers looked the destination up in the same targets; React normally
+              re-renders in between, but that is a race, not a guarantee, and losing it plays
+              the move twice. The server refuses a duplicate and the tutorial ignores one, so
+              it stayed invisible until a game whose only referee is the client.
+            </p>
+            <p>
+              A server-side lobby bot is still Phase&nbsp;6's problem. Nothing here needs
+              changing for it &mdash; the module has no I/O and no browser dependency &mdash;
+              it is a question of whether the CPU is worth spending, and a bot that runs in
+              the visitor's own tab already answers the empty-lobby problem it was meant to.
+            </p>
           </div>
         </div>
 
@@ -1024,7 +1099,7 @@
             <text x="26" y="29" text-anchor="middle" dominant-baseline="central">6</text>
           </svg>
           <div class="phase-body">
-            <h3>Ship</h3>
+            <h3>Ship<span class="done-flag" style="background:var(--accent-soft);color:var(--accent-ink)">next</span></h3>
             <p class="phase-meta">One process<span class="sep">|</span>One file of state</p>
             <p>
               A single Deno process behind Caddy on a small VPS, SQLite in WAL mode on local
@@ -1307,15 +1382,19 @@ server              <i>verify · look up device · bind session to connection</i
       <section id="deferred">
         <h2>Still open</h2>
         <p>
-          The decisions worth making before the phase that needs them. Phases&nbsp;0&ndash;2
-          have shipped, so the next one due is the design pass.
+          The decisions worth making before the phase that needs them. Phases&nbsp;0&ndash;5
+          have shipped, so the only ones left are Phase&nbsp;6's.
         </p>
 
         <h3>Before Phase 6</h3>
         <ul>
           <li>
-            <strong>Public or quiet relaunch.</strong> Determines how much the empty-lobby
-            problem needs solving up front.
+            <strong>Public or quiet relaunch.</strong> Less urgent than it was: the bot ships
+            in the visitor's own tab, so arriving to an empty lobby no longer means arriving
+            to nothing to do. What is still open is whether a <em>server-side</em> bot is
+            worth the CPU &mdash; a challenge posted in the lobby that anyone can accept is a
+            different thing from a game you start alone, and only one of them makes the
+            lobby look inhabited.
           </li>
           <li>
             <strong>Object storage for Litestream.</strong>
@@ -1342,6 +1421,12 @@ server              <i>verify · look up device · bind session to connection</i
           <li>
             <strong>Old data</strong> &mdash; everything starts fresh. No import from the 2020
             Postgres, which is why Phase&nbsp;2 has no migration path to write.
+          </li>
+          <li>
+            <strong>Difficulty</strong> &mdash; a time budget and evaluation noise, and nothing
+            else. No handicaps, no deliberately wrong rules, no randomly skipped moves: an
+            opponent that is bad in ways the game does not explain teaches nothing. Shipped in
+            Phase&nbsp;5.
           </li>
           <li>
             <strong>Visual direction</strong> &mdash; the two player colours are kept from the
