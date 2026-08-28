@@ -17,11 +17,20 @@ what a legal move is, and `docs/rewrite-plan.html` for where the work is going.
   particular board ordering and must not leak into stored data.
 - The `DIRECTIONS` array's rotational order is load-bearing — the bow rule is defined by
   `+2 / +3 / +4` offsets around it. Reordering it changes the game.
+- **A match is its move log.** The position, both clocks and the result are derived from
+  it, never stored alongside it. That is what makes a restart mid-game invisible, and it
+  means a second copy of any of them is a bug, not an optimisation.
+- **Migrations are forward-only.** Never edit one that has shipped; add another. There are
+  no down-migrations on purpose — see the note in `server/migrations.ts`.
+- **The actor comes from the connection.** No inbound message has a field naming a user,
+  and `shared/protocol.ts` uses strict objects so supplying one is a parse error. Every
+  operation on `GameServer` takes the actor as its first argument.
 
 ## Commands
 
     deno task ok             # fmt + lint + typecheck + test — run before saying done
     deno task test
+    deno task smoke          # end-to-end over real sockets; needs to bind a port
     cd client && npm run build
 
 The client is npm-based; everything else is a Deno workspace. Both are checked in CI.

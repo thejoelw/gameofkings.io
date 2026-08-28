@@ -1,71 +1,131 @@
 /**
  * Game of Kings server.
  *
- * Phase 0: enough to prove the toolchain — a health endpoint and a WebSocket that
- * completes a handshake. Phase 2 replaces the body of this with the real hub: SQLite
- * store, nonce-challenge auth, module dispatch, and server-authoritative clocks.
+ * One process: a WebSocket hub, a SQLite file, and the clocks. Static assets are served
+ * by Caddy in production (see `ops/`), so this only ever answers `/api/*` and `/ws`.
  *
- * Static assets are served by Caddy in production (see `ops/`), so this process only
- * ever answers `/api/*` and `/ws`.
+ * The 2023 build restarted itself every 4.7 days, because nothing it held was written
+ * down and a leak would eventually take it out anyway. Both reasons are gone: state is
+ * derived from the database at boot, and rooms are evicted when nothing is watching.
  */
 
 import { PROTOCOL_VERSION } from '@gok/shared';
 import { getBoard } from '@gok/engine';
 
+import { GameServer } from './app.ts';
+import { Connection } from './connection.ts';
+import { openDatabase } from './db.ts';
+import { makeDispatcher } from './dispatch.ts';
+import { Store } from './store.ts';
+
 const PORT = Number(Deno.env.get('GOK_PORT') ?? 8787);
 const HOST = Deno.env.get('GOK_HOST') ?? '127.0.0.1';
+const DB_PATH = Deno.env.get('GOK_DB') ?? 'data/gok.db';
 
-const startedAt = Date.now();
+/** How often to drop rooms nobody is watching. */
+const SWEEP_INTERVAL_MS = 60_000;
 
-function handleWebSocket(req: Request): Response {
-  const { socket, response } = Deno.upgradeWebSocket(req);
-
-  socket.addEventListener('open', () => {
-    // Phase 2: this becomes the nonce challenge the client must sign.
-    socket.send(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION }));
-  });
-
-  socket.addEventListener('message', (event) => {
-    if (typeof event.data !== 'string') return;
-    try {
-      const msg = JSON.parse(event.data);
-      if (msg?.type === 'ping') {
-        socket.send(JSON.stringify({ type: 'pong', at: Date.now() }));
-      }
-    } catch (err) {
-      console.error('malformed packet', err);
-    }
-  });
-
-  socket.addEventListener('error', (event) => console.error('socket error', event));
-
-  return response;
+export interface RunningServer {
+  readonly app: GameServer;
+  readonly store: Store;
+  shutdown(): Promise<void>;
 }
 
-const handler = (req: Request): Response => {
-  const url = new URL(req.url);
+export function start(dbPath = DB_PATH, port = PORT, hostname = HOST): RunningServer {
+  const store = new Store(openDatabase({ path: dbPath, verbose: true }));
+  const app = new GameServer({ store });
+  const dispatcher = makeDispatcher(app, store);
 
-  if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
-    return handleWebSocket(req);
-  }
+  const restored = app.restore();
+  console.log(
+    `restored ${restored.matches} live match(es)` +
+      (restored.expired > 0
+        ? `, ${restored.expired} of which had already run out of time`
+        : ''),
+  );
 
-  if (url.pathname === '/api/health') {
-    return Response.json({
-      ok: true,
-      protocol: PROTOCOL_VERSION,
-      uptimeMs: Date.now() - startedAt,
-      // Touching the engine here makes a broken workspace import fail loudly at boot
-      // rather than on the first move of a real game.
-      boards: [2, 3, 4, 5, 6].map((r) => ({ radius: r, cells: getBoard(r).size })),
+  const startedAt = Date.now();
+  const sweeper = setInterval(() => app.sweep(), SWEEP_INTERVAL_MS);
+
+  const handler = (req: Request): Response => {
+    const url = new URL(req.url);
+
+    if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+      return upgrade(req);
+    }
+
+    if (url.pathname === '/api/health') {
+      return Response.json({
+        ok: true,
+        protocol: PROTOCOL_VERSION,
+        uptimeMs: Date.now() - startedAt,
+        rooms: app.hub.size,
+        // Touching the engine here makes a broken workspace import fail at boot rather
+        // than on the first move of a real game.
+        boards: [2, 3, 4, 5, 6].map((r) => ({ radius: r, cells: getBoard(r).size })),
+      });
+    }
+
+    return new Response('Not found', { status: 404 });
+  };
+
+  function upgrade(req: Request): Response {
+    const { socket, response } = Deno.upgradeWebSocket(req);
+    const conn = new Connection((data) => {
+      if (socket.readyState === WebSocket.OPEN) socket.send(data);
     });
+
+    socket.addEventListener('open', () => {
+      // The server speaks first. Everything the client says afterwards is signed
+      // against this nonce, which is why a recorded handshake cannot be replayed.
+      conn.send({
+        t: 'challenge',
+        nonce: conn.challenge.nonce,
+        protocol: PROTOCOL_VERSION,
+        serverTime: Date.now(),
+      });
+    });
+
+    socket.addEventListener('message', (event) => {
+      if (typeof event.data !== 'string') {
+        conn.fail('protocol', 'text frames only');
+        return;
+      }
+      // Queued rather than awaited: packets must be handled in the order they arrived.
+      conn.enqueue(() => dispatcher.handle(conn, event.data));
+    });
+
+    socket.addEventListener('close', () => dispatcher.close(conn));
+    socket.addEventListener('error', () => dispatcher.close(conn));
+
+    return response;
   }
 
-  return new Response('Not found', { status: 404 });
-};
+  const server = Deno.serve({ port, hostname }, handler);
+  console.log(
+    `game-of-kings server listening on http://${hostname}:${port} (db: ${dbPath})`,
+  );
+
+  return {
+    app,
+    store,
+    async shutdown() {
+      clearInterval(sweeper);
+      app.close();
+      await server.shutdown();
+      store.close();
+    },
+  };
+}
 
 if (import.meta.main) {
-  Deno.serve({ port: PORT, hostname: HOST }, handler);
-  console.log(`game-of-kings server listening on http://${HOST}:${PORT}`);
-}
+  const running = start();
 
-export { handler };
+  // Close the database cleanly so WAL is checkpointed and Litestream sees a tidy file.
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    Deno.addSignalListener(signal, () => {
+      console.log(`\n${signal}: shutting down`);
+      running.shutdown().then(() => Deno.exit(0));
+    });
+  }
+}

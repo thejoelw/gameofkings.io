@@ -1,9 +1,13 @@
 /**
- * @gok/shared — the wire contract between client and server.
+ * @gok/shared — the contract between client and server.
  *
  * Zod schemas parse untrusted input into `@gok/engine` types at the boundary, so the
- * engine itself stays dependency-free. Phase 2 fills this in: packet envelope, the
- * nonce-challenge handshake, module actions and the `seq`-based resync protocol.
+ * engine itself stays dependency-free, and the reducers here run identically on both
+ * sides so the two cannot drift.
  */
 
-export const PROTOCOL_VERSION = 1;
+export * from './base64.ts';
+export * from './identity.ts';
+export * from './protocol.ts';
+export * from './wire.ts';
+export * from './rooms.ts';

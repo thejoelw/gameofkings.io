@@ -14,22 +14,26 @@ anything it reaches — including pawns, which are otherwise immune to other paw
 
 ## Status
 
-Phase 1 of 6 complete. The rules engine is written down, implemented and pinned by a perft
-suite generated from the 2023 build; the server and persistence are next.
+Phase 2 of 6 complete. The rules engine is written down and pinned by a perft suite
+generated from the 2023 build, and the server behind it now persists everything, survives
+a restart mid-game, and closes the authentication holes the old build shipped with. The
+client rebuild is next.
 
 | Phase |                                |          |
 | ----- | ------------------------------ | -------- |
 | 0     | Scaffold, toolchain, CI        | **done** |
 | 1     | Engine core, pinned by perft   | **done** |
-| 2     | Server, persistence, auth      | next     |
-| 3     | Client rebuild and design pass |          |
+| 2     | Server, persistence, auth      | **done** |
+| 3     | Client rebuild and design pass | next     |
 | 4     | Tutorial                       |          |
 | 5     | Bot                            |          |
 | 6     | Ship                           |          |
 
 The engine reproduces 108 golden perft cases — 16.5M nodes — from the 2023 implementation
 exactly, between 62x and 618x faster, and adds move notation, threefold repetition and
-working resignation, none of which existed before.
+working resignation, none of which existed before. The server stores a match as its move
+log and derives everything else from it, so both clocks and the position come back exactly
+after a restart.
 
 ## Getting started
 
@@ -41,7 +45,8 @@ everything else is Deno).
     deno task dev:server     # Deno API + WebSocket hub on :8787
     deno task dev:client     # Vite dev server on :5173, proxying to the above
 
-Then open <http://localhost:5173>.
+Then open <http://localhost:5173>. The server creates `data/gok.db` on first run and
+migrates it at every boot; set `GOK_DB` to put it elsewhere.
 
 ## Layout
 
@@ -61,7 +66,8 @@ it is what makes the perft suite meaningful.
 
 |                          |                                            |
 | ------------------------ | ------------------------------------------ |
-| `deno task test`         | Engine and server tests                    |
+| `deno task test`         | Engine, shared and server tests            |
+| `deno task smoke`        | End-to-end over real sockets               |
 | `deno task check`        | Typecheck the Deno workspace               |
 | `deno task ok`           | fmt + lint + typecheck + test (CI's gate)  |
 | `deno task dev:server`   | API and WebSocket hub, watched             |

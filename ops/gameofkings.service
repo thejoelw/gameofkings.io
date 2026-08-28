@@ -29,6 +29,11 @@ ExecStart=/usr/local/bin/deno run \
 Restart=on-failure
 RestartSec=2s
 
+# The process checkpoints the WAL and closes the database on SIGTERM. Give it room:
+# a restart mid-game is only safe if the file it leaves behind is tidy.
+KillSignal=SIGTERM
+TimeoutStopSec=15s
+
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
