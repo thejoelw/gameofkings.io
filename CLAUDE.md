@@ -3,6 +3,10 @@
 Rewrite of gameofkings.io. Read `engine/RULES.md` before touching anything that decides
 what a legal move is, and `docs/rewrite-plan.html` for where the work is going.
 
+## Working practice
+
+- **Do not commit except if the user asks.** Leave finished work in the working tree and say what changed.
+
 ## Hard constraints
 
 - **`engine/` imports nothing.** No dependencies, no I/O, no React, no `Deno.*`, no
