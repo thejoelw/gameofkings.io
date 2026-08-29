@@ -28,6 +28,7 @@ import {
 import { levelById, type LevelId, LEVELS } from '@gok/bot';
 
 import { useBot } from '../bot/useBot.ts';
+import { LIVE, useHistoryKeys } from '../game/history.ts';
 import { type Selection, targetsFor } from '../game/selection.ts';
 import { Board } from '../ui/Board.tsx';
 import { MoveList } from '../ui/MoveList.tsx';
@@ -100,7 +101,7 @@ export function Play() {
   /** The settings the game in progress was started with, frozen until the next one. */
   const [started, setStarted] = useState<Setup>(form);
   const [moves, setMoves] = useState<Move[]>([]);
-  const [ply, setPly] = useState<number>(Infinity);
+  const [ply, setPly] = useState<number>(LIVE);
   const [selection, setSelection] = useState<Selection>(null);
   const [setupOpen, setSetupOpen] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -158,6 +159,8 @@ export function Play() {
 
   useEffect(() => setSelection(null), [moves.length, ply]);
 
+  useHistoryKeys({ ply, moveCount: moves.length, seek: setPly });
+
   // The bot's turn. Keyed on the log rather than on the game object, because the game is
   // rebuilt on every render and would otherwise restart the search each time.
   const botTurn = live && !replay.game.isOver &&
@@ -202,7 +205,7 @@ export function Play() {
     cancel();
     setStarted(form);
     setMoves([]);
-    setPly(Infinity);
+    setPly(LIVE);
     setSelection(null);
     setFailure(null);
   }, [cancel, form]);
@@ -221,7 +224,7 @@ export function Play() {
       while (back > 0 && back % 2 !== mySeat) back--;
       return current.slice(0, Math.max(0, back));
     });
-    setPly(Infinity);
+    setPly(LIVE);
     setFailure(null);
   }, [cancel, mySeat]);
 
@@ -241,7 +244,7 @@ export function Play() {
         {!live && (
           <button
             type='button'
-            onClick={() => setPly(Infinity)}
+            onClick={() => setPly(LIVE)}
             className='absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border
               border-alert bg-alert-soft px-3 py-1 text-xs font-medium text-alert shadow-sm'
           >

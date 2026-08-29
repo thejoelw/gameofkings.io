@@ -19,6 +19,8 @@ import {
 } from '@gok/engine';
 import type { MatchState } from '@gok/shared';
 
+import { LIVE } from './history.ts';
+
 export interface MatchGame {
   readonly game: Game;
   /** Empty when viewing history, or when the match is over. */
@@ -30,9 +32,6 @@ export interface MatchGame {
   readonly lastMove: Move | undefined;
   readonly status: MatchStatus;
 }
-
-/** `Infinity` means the live position; any other number is that many plies in. */
-export const LIVE = Infinity;
 
 export function useMatchGame(
   match: MatchState | undefined,

@@ -50,6 +50,16 @@ everything else is Deno).
 Then open <http://localhost:5173>. The server creates `data/gok.db` on first run and
 migrates it at every boot; set `GOK_DB` to put it elsewhere.
 
+Four screens, two of which need no server at all:
+
+    #/          the lobby
+    #/learn     the tutorial
+    #/play      a game against the bot, in this tab
+    #/watch     two bots playing each other — unlinked, for looking at the engine
+
+On any board, the arrow keys walk the move log: left and right by one move, up and down to
+either end.
+
 ## Layout
 
     engine/     rules, geometry, movegen — zero dependencies, zero I/O

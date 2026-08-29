@@ -45,8 +45,17 @@ interface Pending {
   reject(error: Error): void;
 }
 
-export function useBot(): BotHandle {
+/**
+ * @param minThinkMs how long a move must take before it is shown. The default suits a
+ * human playing an opponent; two bots playing each other have nobody waiting on a move of
+ * their own, so a floor there is delay and nothing else.
+ */
+export function useBot(minThinkMs: number = MIN_THINK_MS): BotHandle {
   const workerRef = useRef<Worker | null>(null);
+  // Read through a ref so that changing the pace does not rebuild the worker and throw
+  // away every transposition table it is holding.
+  const floorRef = useRef(minThinkMs);
+  floorRef.current = minThinkMs;
   const pendingRef = useRef<Pending | null>(null);
   const nextId = useRef(1);
   const [thinking, setThinking] = useState(false);
@@ -72,7 +81,7 @@ export function useBot(): BotHandle {
       }
 
       const waitedMs = performance.now() - pending.startedAt;
-      const rest = Math.max(0, MIN_THINK_MS - waitedMs);
+      const rest = Math.max(0, floorRef.current - waitedMs);
       setTimeout(
         () => pending.resolve({ ...message, waitedMs: waitedMs + rest }),
         rest,

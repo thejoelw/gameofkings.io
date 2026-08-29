@@ -54,6 +54,7 @@
     "../engine/perft.ts",
     "../engine/perft_fast.ts",
     "../shared/**/*.test.ts",
+    "../bot/tools/**",
     "../tutorial/**/*.test.ts",
     "../bot/**/*.test.ts"
   ]

@@ -11,6 +11,7 @@ import { Lobby, SelfBadge } from './routes/Lobby.tsx';
 import { MatchView } from './routes/MatchView.tsx';
 import { Play } from './routes/Play.tsx';
 import { Tutorial } from './routes/Tutorial.tsx';
+import { Watch } from './routes/Watch.tsx';
 import { matchHref, navigate, useRoute } from './routes/router.ts';
 import {
   BotLink,
@@ -57,6 +58,7 @@ function Shell() {
         {route.name === 'match' && <MatchView id={route.id} />}
         {route.name === 'learn' && <Tutorial />}
         {route.name === 'play' && <Play />}
+        {route.name === 'watch' && <Watch />}
         {route.name === 'lobby' && <Lobby />}
       </main>
 

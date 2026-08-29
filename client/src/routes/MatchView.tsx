@@ -16,7 +16,8 @@ import { computeClocks, matchChannel, type MatchState, reduceMatch } from '@gok/
 
 import { useChannel, useConnection } from '../net/context.tsx';
 import { UserName } from '../net/useUser.tsx';
-import { LIVE, useMatchGame } from '../game/useMatchGame.ts';
+import { useMatchGame } from '../game/useMatchGame.ts';
+import { LIVE, useHistoryKeys } from '../game/history.ts';
 import { type Selection, targetsFor } from '../game/selection.ts';
 import { Board } from '../ui/Board.tsx';
 import { Clock } from '../ui/Clock.tsx';
@@ -55,6 +56,8 @@ export function MatchView({ id }: { id: string }) {
   // A move landing invalidates whatever was held.
   const moveCount = match?.moves.length ?? 0;
   useEffect(() => setSelection(null), [moveCount, ply]);
+
+  useHistoryKeys({ ply, moveCount, seek: setPly });
 
   const targets = useMemo(
     () => (game ? targetsFor(game.game.position, game.legalMoves, selection) : null),

@@ -7,7 +7,7 @@
  * that move.
  */
 
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import { Empty } from './primitives.tsx';
 
@@ -48,30 +48,53 @@ export function MoveList({
   }
 
   return (
-    <div className='min-h-0 flex-1 overflow-y-auto px-1 py-1'>
-      <ol className='font-mono text-[0.8rem]'>
-        {rows.map(([number, white, black]) => (
-          <li key={number} className='flex items-center gap-1 px-1 py-px'>
-            <span className='tabular w-6 shrink-0 text-right text-muted'>
-              {number}.
-            </span>
-            <SanButton
-              san={white}
-              atPly={(number - 1) * 2 + 1}
-              ply={ply}
-              onSeek={onSeek}
-            />
-            <SanButton
-              san={black}
-              atPly={(number - 1) * 2 + 2}
-              ply={ply}
-              onSeek={onSeek}
-            />
-          </li>
-        ))}
-      </ol>
-      <div ref={endRef} />
+    <div className='flex min-h-0 flex-1 flex-col'>
+      <div className='min-h-0 flex-1 overflow-y-auto px-1 py-1'>
+        <ol className='font-mono text-[0.8rem]'>
+          {rows.map(([number, white, black]) => (
+            <li key={number} className='flex items-center gap-1 px-1 py-px'>
+              <span className='tabular w-6 shrink-0 text-right text-muted'>
+                {number}.
+              </span>
+              <SanButton
+                san={white}
+                atPly={(number - 1) * 2 + 1}
+                ply={ply}
+                onSeek={onSeek}
+              />
+              <SanButton
+                san={black}
+                atPly={(number - 1) * 2 + 2}
+                ply={ply}
+                onSeek={onSeek}
+              />
+            </li>
+          ))}
+        </ol>
+        <div ref={endRef} />
+      </div>
+      {
+        /* An invisible shortcut is not a feature. Hidden on a phone, which has no keys
+          to press and no room to spare for saying so. */
+      }
+      <p className='hidden shrink-0 items-center gap-2 border-t border-rule px-2 py-1
+        font-mono text-[0.62rem] tracking-wide text-muted lg:flex'>
+        <Key>&larr;</Key>
+        <Key>&rarr;</Key>
+        <span>step</span>
+        <Key>&uarr;</Key>
+        <Key>&darr;</Key>
+        <span>start &middot; live</span>
+      </p>
     </div>
+  );
+}
+
+function Key({ children }: { children: ReactNode }) {
+  return (
+    <kbd className='rounded border border-rule bg-raised px-1 leading-4 text-ink-2'>
+      {children}
+    </kbd>
   );
 }
 
