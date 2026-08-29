@@ -185,13 +185,20 @@ export function Watch() {
     );
   }, [cancel, variant, openingPlies]);
 
-  // A new board is not the old game with different pieces on it.
-  useEffect(() => {
-    setEntries([]);
-    setRunning(false);
-    setStepsLeft(0);
-    setPly(LIVE);
-  }, [variant]);
+  /**
+   * Deal a game on arrival, and again whenever a setup control changes.
+   *
+   * There is no "start" step. There was, gated on the move log being empty — which is
+   * wrong in the one case that matters: an opening of no plies leaves an empty log, and
+   * an empty log is a game that has not moved yet, not the absence of one. Dealing
+   * automatically removes the state that was being inferred rather than fixing the
+   * inference.
+   *
+   * `newGame` changes identity exactly when the variant or the opening length does, so
+   * this fires for those and not for a change of difficulty, which both sides are allowed
+   * to make mid-game.
+   */
+  useEffect(() => newGame(), [newGame]);
 
   const last = [...entries].reverse().find((entry) => entry.thought)?.thought ??
     undefined;
@@ -285,20 +292,20 @@ export function Watch() {
           <Button
             tone='primary'
             className='flex-1'
-            disabled={over || entries.length === 0}
+            disabled={over}
             onClick={() => setRunning((value) => !value)}
           >
             {running ? 'Pause' : 'Play'}
           </Button>
           <Button
             className='flex-1'
-            disabled={over || running || entries.length === 0}
+            disabled={over || running}
             onClick={() => setStepsLeft((n) => n + 1)}
           >
             Step
           </Button>
           <Button className='flex-1' onClick={newGame}>
-            {entries.length === 0 ? 'Start' : 'New game'}
+            New game
           </Button>
         </div>
 
@@ -409,7 +416,7 @@ function Readout({
   if (!thought) {
     return (
       <p className='rounded-md border border-rule bg-surface px-3 py-2 text-xs text-muted'>
-        Press Start, then Play. Neither side has thought about anything yet.
+        Press Play. Neither side has thought about anything yet.
       </p>
     );
   }
