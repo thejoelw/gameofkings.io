@@ -16,6 +16,10 @@ WorkingDirectory=/srv/gameofkings/app
 Environment=GOK_HOST=127.0.0.1
 Environment=GOK_PORT=8787
 Environment=GOK_DB=/srv/gameofkings/data/gok.db
+# Which origins may open a socket. Required once the client is hosted elsewhere —
+# unset means any page on the internet may use this server. Comma-separated; include
+# every hostname the client is served from, preview domains included.
+Environment=GOK_ORIGINS=https://gameofkings.io,https://www.gameofkings.io
 EnvironmentFile=-/srv/gameofkings/app/.env
 
 # Least privilege: bind loopback only, read the app, write only the data directory.

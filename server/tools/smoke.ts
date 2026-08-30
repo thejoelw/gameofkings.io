@@ -210,6 +210,43 @@ async function main(): Promise<void> {
     const backId = await back.handshake();
     check('and the same key is the same account', backId === aliceId);
     back.close();
+
+    // --- the origin allowlist ----------------------------------------------
+    //
+    // Only meaningful once the client and the server are on different hosts, which is
+    // exactly when it is hardest to test by hand: a browser will not let you forge an
+    // `Origin`, so the only place this gets exercised is here.
+    await server.shutdown();
+    const guarded = 8990 + Math.floor(Math.random() * 200);
+    server = start(dbPath, guarded, '127.0.0.1', ['https://gameofkings.io']);
+    const guardedUrl = `http://127.0.0.1:${guarded}/ws`;
+
+    const upgradeAs = async (origin: string | undefined) => {
+      const headers: Record<string, string> = {
+        connection: 'Upgrade',
+        upgrade: 'websocket',
+        'sec-websocket-version': '13',
+        'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',
+      };
+      if (origin !== undefined) headers.origin = origin;
+      const response = await fetch(guardedUrl, { headers });
+      await response.body?.cancel();
+      return response.status;
+    };
+
+    check(
+      'a listed origin is let through',
+      await upgradeAs('https://gameofkings.io') === 101,
+    );
+    check(
+      'an unlisted origin is refused',
+      await upgradeAs('https://evil.example') === 403,
+    );
+    check('and so is an opaque one', await upgradeAs('null') === 403);
+    check(
+      'a client with no Origin at all still connects',
+      await upgradeAs(undefined) === 101,
+    );
   } finally {
     await server.shutdown();
     await Deno.remove(dir, { recursive: true });

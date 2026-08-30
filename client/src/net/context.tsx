@@ -43,9 +43,42 @@ export interface Connection {
 
 const ConnectionContext = createContext<Connection | null>(null);
 
+/**
+ * Where the WebSocket lives.
+ *
+ * Same origin as the page by default, which is what the Caddy deployment serves and what
+ * `vite dev` proxies. `VITE_GOK_SERVER` overrides it for a split deployment — the client
+ * on a static host, the server somewhere else — and is baked in at build time, so it is a
+ * property of the build rather than something the running page can be talked into.
+ *
+ * Both failure modes here are silent by default: a page that cannot reach its server just
+ * says "Reconnecting" forever, and there is nothing on screen to say the address was
+ * wrong rather than the server being down. So both are shouted about in the console.
+ */
 const socketUrl = (): string => {
-  const url = new URL('/ws', globalThis.location.href);
+  const configured = import.meta.env.VITE_GOK_SERVER?.trim();
+  let url: URL;
+
+  try {
+    url = new URL('/ws', configured || globalThis.location.href);
+  } catch {
+    console.error(
+      `VITE_GOK_SERVER is not a URL: ${JSON.stringify(configured)}. ` +
+        "Falling back to this page's origin.",
+    );
+    url = new URL('/ws', globalThis.location.href);
+  }
+
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+
+  // A browser refuses a plaintext socket from a secure page, and refuses it quietly.
+  if (globalThis.location.protocol === 'https:' && url.protocol === 'ws:') {
+    console.error(
+      `Refusing to be useful: this page is HTTPS but the server is ${url.origin}. ` +
+        'The browser blocks a plaintext socket from a secure page — the server needs TLS.',
+    );
+  }
+
   return url.toString();
 };
 

@@ -16,11 +16,20 @@ import { GameServer } from './app.ts';
 import { Connection } from './connection.ts';
 import { openDatabase } from './db.ts';
 import { makeDispatcher } from './dispatch.ts';
+import { originAllowed, parseOrigins } from './origins.ts';
 import { Store } from './store.ts';
 
 const PORT = Number(Deno.env.get('GOK_PORT') ?? 8787);
 const HOST = Deno.env.get('GOK_HOST') ?? '127.0.0.1';
 const DB_PATH = Deno.env.get('GOK_DB') ?? 'data/gok.db';
+/**
+ * Comma-separated origins allowed to open a socket, or unset for any.
+ *
+ * Unset is right when one host serves the client and the server, because a page can
+ * always reach its own origin. Set it when they are split — see `origins.ts` for what the
+ * list is and is not worth.
+ */
+const ORIGINS = parseOrigins(Deno.env.get('GOK_ORIGINS'));
 
 /** How often to drop rooms nobody is watching. */
 const SWEEP_INTERVAL_MS = 60_000;
@@ -31,7 +40,12 @@ export interface RunningServer {
   shutdown(): Promise<void>;
 }
 
-export function start(dbPath = DB_PATH, port = PORT, hostname = HOST): RunningServer {
+export function start(
+  dbPath = DB_PATH,
+  port = PORT,
+  hostname = HOST,
+  origins: readonly string[] = ORIGINS,
+): RunningServer {
   const store = new Store(openDatabase({ path: dbPath, verbose: true }));
   const app = new GameServer({ store });
   const dispatcher = makeDispatcher(app, store);
@@ -51,6 +65,11 @@ export function start(dbPath = DB_PATH, port = PORT, hostname = HOST): RunningSe
     const url = new URL(req.url);
 
     if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+      const origin = req.headers.get('origin');
+      if (!originAllowed(origin, origins)) {
+        console.warn(`refused a socket from origin ${origin}`);
+        return new Response('Forbidden origin', { status: 403 });
+      }
       return upgrade(req);
     }
 
@@ -103,7 +122,8 @@ export function start(dbPath = DB_PATH, port = PORT, hostname = HOST): RunningSe
 
   const server = Deno.serve({ port, hostname }, handler);
   console.log(
-    `game-of-kings server listening on http://${hostname}:${port} (db: ${dbPath})`,
+    `game-of-kings server listening on http://${hostname}:${port} (db: ${dbPath})` +
+      (origins.length > 0 ? `, origins: ${origins.join(' ')}` : ', any origin'),
   );
 
   return {

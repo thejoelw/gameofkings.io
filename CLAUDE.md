@@ -5,7 +5,8 @@ what a legal move is, and `docs/rewrite-plan.html` for where the work is going.
 
 ## Working practice
 
-- **Do not commit except if the user asks.** Leave finished work in the working tree and say what changed.
+- **Do not commit except if the user asks.** Leave finished work in the working tree and
+  say what changed.
 
 ## Hard constraints
 
